@@ -36,7 +36,7 @@ export default function AgeGate({ children }: { children: React.ReactNode }) {
   if (verified) return <>{children}</>;
 
   return (
-    <div className="min-h-svh w-full flex items-center justify-center bg-black relative overflow-hidden">
+    <div className="min-h-svh w-full flex items-center justify-center bg-black relative overflow-hidden pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
       {/* Shiny textured background */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-gradient-to-b from-red-950/3 via-black to-black" />
@@ -54,7 +54,7 @@ export default function AgeGate({ children }: { children: React.ReactNode }) {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className="relative z-10 text-center px-6 max-w-md"
+        className="relative z-10 w-full text-center px-5 max-w-md"
       >
         {/* Logo emblem */}
         <m.div
@@ -90,7 +90,7 @@ export default function AgeGate({ children }: { children: React.ReactNode }) {
           transition={{ delay: 0.6 }}
           className="text-xs uppercase tracking-[0.3em] text-red-400 mb-8"
         >
-          18+ Only &bull; Adults Only
+          Adults only
         </m.p>
 
         <m.p
@@ -99,27 +99,26 @@ export default function AgeGate({ children }: { children: React.ReactNode }) {
           transition={{ delay: 0.7 }}
           className="text-cream/70 text-sm leading-relaxed mb-10"
         >
-          This website contains adult content intended for mature audiences only.
-          By entering, you confirm you are 18 years of age or older.
+          This site contains adult content. Enter only if you’re 18 or older.
         </m.p>
 
         <m.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8 }}
-          className="flex gap-4 justify-center"
+          className="flex flex-col gap-3 justify-center sm:flex-row"
         >
           <Button
             onClick={handleEnter}
             data-haptic="none"
-            className="btn-sheen bg-red-700 hover:bg-red-600 text-white px-8 py-3 text-sm uppercase tracking-wider font-semibold shadow-lg shadow-red-900/40 transition-all hover:shadow-red-800/50"
+            className="btn-sheen min-h-11 h-auto whitespace-normal bg-red-700 hover:bg-red-600 text-white px-5 py-3 text-sm font-semibold shadow-lg shadow-red-900/40 transition-all hover:shadow-red-800/50"
           >
-            I Am 18+ &bull; Enter
+            I’m 18 or older
           </Button>
           <Button
             variant="outline"
             onClick={() => (window.location.href = "https://www.google.com")}
-            className="border-cream/30 text-cream/50 hover:border-cream/60 hover:text-cream/80 px-8 py-3 text-sm uppercase tracking-wider transition-all"
+            className="min-h-11 border-cream/30 text-cream/70 hover:border-cream/60 hover:text-cream px-5 py-3 text-sm transition-all"
           >
             Exit
           </Button>

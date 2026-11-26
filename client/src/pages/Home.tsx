@@ -23,10 +23,10 @@ export default function Home() {
 
   const exploreItems = [
     { title: "Services", desc: "Photography, video, custom orders", icon: Camera, path: "/services" },
-    { title: "Gallery", desc: "Portfolio showcase", icon: Film, path: "/gallery" },
-    { title: "FAQ", desc: "Questions answered", icon: HelpCircle, path: "/faq" },
+    { title: "Gallery", desc: "Photos and video", icon: Film, path: "/gallery" },
+    { title: "FAQ", desc: "Quotes and booking", icon: HelpCircle, path: "/faq" },
     { title: "Events", desc: "Shoots, collabs, appearances", icon: Calendar, path: "/events" },
-    { title: "Connect", desc: "All my socials and contact", icon: Link2, path: "/connect" },
+    { title: "Connect", desc: "My links and email", icon: Link2, path: "/connect" },
   ];
 
   return (
@@ -48,9 +48,7 @@ export default function Home() {
         <Navigation />
 
         {/* Hero Section with Background Image */}
-        {/* h-svh: small-viewport height so the CTAs stay above the fold on
-            iOS Safari, where 100vh includes the collapsed address bar */}
-        <section className="relative h-svh md:h-[600px] overflow-hidden mt-16">
+        <section className="relative grid min-h-[calc(100svh-4rem-env(safe-area-inset-top))] place-items-center overflow-hidden md:min-h-[600px]">
           {/* Background image. Fixed attachment (parallax) only on md+ —
               iOS Safari renders fixed+cover backgrounds zoomed and janky. */}
           <div
@@ -66,12 +64,12 @@ export default function Home() {
           <HeroShine />
 
           {/* Content */}
-          <div className="relative h-full flex items-center justify-center px-6">
+          <div className="relative w-full max-w-3xl px-5 py-10 sm:px-6 sm:py-14">
             <m.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="text-center max-w-3xl"
+              className="text-center"
             >
               <m.div
                 initial={{ opacity: 0, scale: 0.9 }}
@@ -88,7 +86,7 @@ export default function Home() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2, duration: 0.5 }}
-                className="heading-shine text-5xl md:text-6xl lg:text-7xl font-serif italic mb-4 tracking-tight leading-[1.1] drop-shadow-lg"
+                className="heading-shine text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif italic mb-4 tracking-tight leading-[1.1] drop-shadow-lg"
               >
                 {brand.name}
               </m.h1>
@@ -115,7 +113,7 @@ export default function Home() {
                 transition={{ delay: 0.5 }}
                 className="text-lg md:text-xl text-cream/90 mb-10 leading-relaxed font-light drop-shadow-lg"
               >
-                Just a ginger with an eye for a good nut. Mixing kinky secrets with sweet, spicy chaos.
+                Just a ginger with an eye for a good nut.
               </m.p>
 
               {/* CTA Buttons */}
@@ -129,9 +127,9 @@ export default function Home() {
                   <Button
                     onClick={() => navigate("/services")}
                     onMouseEnter={() => prefetchRoute("/services")}
-                    className="btn-sheen bg-red-700 hover:bg-red-600 text-white px-8 py-3 uppercase tracking-wider font-semibold shadow-lg shadow-red-900/60 flex items-center justify-center gap-2 w-full sm:w-auto"
+                    className="btn-sheen bg-red-700 hover:bg-red-600 text-white min-h-11 h-auto whitespace-normal px-4 py-3 font-semibold shadow-lg shadow-red-900/60 flex items-center justify-center gap-2 w-full sm:w-auto"
                   >
-                    Explore Services
+                    See what I shoot
                     <ArrowRight className="w-4 h-4" />
                   </Button>
                 </Magnetic>
@@ -139,7 +137,7 @@ export default function Home() {
                   <Button
                     asChild
                     variant="outline"
-                    className="border-cream/40 text-cream hover:bg-red-950/40 hover:border-cream/60 px-8 py-3 uppercase tracking-wider transition-all w-full sm:w-auto"
+                    className="border-cream/40 text-cream hover:bg-red-950/40 hover:border-cream/60 min-h-11 h-auto whitespace-normal px-4 py-3 transition-all w-full sm:w-auto"
                   >
                     {linktree ? (
                       <a href={linktree.url} target="_blank" rel="noopener noreferrer">My Linktree</a>
@@ -215,27 +213,12 @@ export default function Home() {
 
               <div className="space-y-5 text-cream/70 leading-relaxed text-base md:text-lg font-light">
                 <p>
-                  Based in San Francisco, I create content that celebrates rubber, latex, and gimp aesthetics.
-                  Every piece is crafted with intention, blending sensuality, artistry, and unapologetic kink culture.
+                  I'm based in San Francisco, and I shoot rubber and latex photos and video.
                 </p>
                 <p>
-                  Whether you're looking for custom content, photography sessions, or just want to connect
-                  with someone who gets it, I'm here to make it happen.
+                  Have a look in mind or want to shoot together? Send me your idea.
                 </p>
               </div>
-
-              {/* Quote */}
-              <m.div
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.2, duration: 0.5 }}
-                className="mt-10 pl-6 border-l border-red-700/40"
-              >
-                <p className="text-lg text-cream/60 italic font-light">
-                  "Every frame tells a story. Mine just happens to be deliciously kinky."
-                </p>
-              </m.div>
             </m.div>
           </div>
         </section>
@@ -294,10 +277,10 @@ export default function Home() {
               transition={{ duration: 0.5 }}
               className="text-center"
             >
-              <h2 className="text-3xl md:text-4xl font-serif italic mb-3">Stay Updated</h2>
+              <h2 className="text-3xl md:text-4xl font-serif italic mb-3">Find me</h2>
               <div className="garnet-rule max-w-[60px] mx-auto mb-6" />
               <p className="text-cream/60 mb-8 font-light">
-                Find my social profiles or get in touch about a shoot.
+                Find me on socials or email me about a shoot.
               </p>
               <Magnetic className="inline-block">
                 <Button
@@ -312,7 +295,7 @@ export default function Home() {
           </div>
         </section>
 
-        <Footer />
+        <Footer hasBookingBar />
       </div>
 
       <StickyBookCTA />

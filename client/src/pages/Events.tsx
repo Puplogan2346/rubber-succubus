@@ -9,7 +9,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 const isCalendarConfigured = isConfigured(integrations.googleCalendarEmbedSrc);
 
 export default function Events() {
-  usePageMeta({ title: "Events", description: "Shoots, collabs, and appearances — where to find Rubber Succubus next." });
+  usePageMeta({ title: "Events", description: "Upcoming events and appearances for Rubber Succubus." });
   const events = upcomingEvents.filter((event) => event.live);
 
   return (
@@ -26,8 +26,7 @@ export default function Events() {
             <h1 className="heading-shine text-4xl md:text-5xl font-serif italic mb-4">Events</h1>
             <div className="garnet-rule max-w-[50px] mb-6" />
             <p className="text-cream/60 max-w-2xl text-base md:text-lg font-light leading-relaxed">
-              Shoots, collabs, appearances, and everything in between.
-              Stay in the loop on where I'll be and what's coming next.
+              I'll post here when I have a public event planned.
             </p>
           </m.div>
 
@@ -87,7 +86,7 @@ export default function Events() {
             <h2 className="font-serif italic text-2xl md:text-3xl mb-8">Upcoming events</h2>
 
             <div className="space-y-4">
-              {events.length === 0 && <p className="text-cream/60">No public dates announced.</p>}
+              {events.length === 0 && <p className="text-cream/60">No public dates on the calendar yet.</p>}
               {events.map((event, i) => (
                 <m.div
                   key={i}
@@ -144,20 +143,17 @@ export default function Events() {
             transition={{ duration: 0.5 }}
             className="p-8 md:p-10 border border-red-900/30 bg-gradient-to-br from-red-950/10 to-black/40 rounded-sm text-center"
           >
-            <h3 className="font-serif italic text-2xl md:text-3xl mb-4">Never Miss a Drop</h3>
-            <p className="text-cream/50 mb-8 max-w-md mx-auto font-light">
-              Follow me on Twitter/X for real-time updates on events, shoots, and exclusive content.
-            </p>
-            <Magnetic className="inline-block">
-            <a
-              href={brand.twitterUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 btn-sheen bg-red-700 hover:bg-red-600 text-white px-8 py-3 uppercase tracking-wider font-semibold transition-all rounded-sm"
-            >
-              Follow {brand.handle}
-              <ExternalLink className="w-4 h-4" />
-            </a>
+            <h2 className="font-serif italic text-2xl md:text-3xl mb-5">Want event updates?</h2>
+            <Magnetic className="inline-block max-w-full">
+              <a
+                href={brand.twitterUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-sheen inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-sm bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-red-600"
+              >
+                Follow me on X
+                <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
+              </a>
             </Magnetic>
           </m.div>
         </div>

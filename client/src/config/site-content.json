@@ -5,10 +5,10 @@
     "email": "rubbersuccubusbiz@gmail.com",
     "location": "San Francisco",
     "url": "https://rubbersuccubus.com",
-    "tagline": "Rubber, latex, and gimp aesthetics crafted with intention. Based in San Francisco.",
-    "description": "Rubber Succubus — Custom content creation. Photography, videography, and bespoke content. 18+ only.",
+    "tagline": "Rubber and latex photos and video. Based in San Francisco.",
+    "description": "Rubber Succubus. Custom rubber and latex photos and video in San Francisco. 18+ only.",
     "twitterUrl": "https://x.com/rubber_succubus",
-    "responseTime": "Typically replies within 48 hours"
+    "responseTime": "I usually reply within 48 hours"
   },
   "commissions": {
     "status": "open"
@@ -19,30 +19,30 @@
       "id": "photography",
       "title": "Photography",
       "checkoutTitle": "Photography Session",
-      "description": "Custom photo shoots featuring rubber, latex, and gimp aesthetics. Every shot crafted to capture your vision.",
-      "checkoutDescription": "Custom photo shoot with rubber/latex/gimp aesthetic",
+      "description": "Want a set in your favorite rubber? We can plan the look, location, and shots together.",
+      "checkoutDescription": "A custom rubber or latex photo shoot",
       "price": "Quote on request",
       "checkoutPrice": "Quote on request",
       "emoji": "📸",
       "includes": [
         "Number of edited photos",
-        "Session duration",
-        "Location/studio setup",
-        "Professional retouching"
+        "Shoot length",
+        "Location or studio",
+        "Retouching"
       ]
     },
     {
       "id": "videography",
       "title": "Videography",
       "checkoutTitle": "Videography Package",
-      "description": "Professional video content creation tailored to your vision. From concept to final cut.",
-      "checkoutDescription": "Professional video content creation",
+      "description": "I shoot and edit rubber and latex videos. Tell me the look you're after and where the video will go.",
+      "checkoutDescription": "A video shot and edited for your project",
       "price": "Quote on request",
       "checkoutPrice": "Quote on request",
       "emoji": "🎬",
       "includes": [
         "Video length & format",
-        "Editing & color grading",
+        "Editing and color",
         "Multiple angles",
         "Delivery in your format"
       ]
@@ -51,14 +51,14 @@
       "id": "social-content",
       "title": "Social Media Content",
       "checkoutTitle": "Social Media Content",
-      "description": "Curated content for Instagram, TikTok, Twitter, and more. Grow your presence with quality.",
-      "checkoutDescription": "Curated content for your favorite platforms",
+      "description": "Photos and clips for Instagram, TikTok, X, or wherever you post.",
+      "checkoutDescription": "Photos and clips for your feed",
       "price": "Quote on request",
       "checkoutPrice": "Quote on request",
       "emoji": "📱",
       "includes": [
-        "Number of posts/reels",
-        "Content themes & style",
+        "How many posts or clips",
+        "Look and feel",
         "Posting schedule",
         "Captions & hashtags"
       ]
@@ -67,13 +67,13 @@
       "id": "custom-order",
       "title": "Custom Orders",
       "checkoutTitle": "Custom Order",
-      "description": "Bespoke content creation. If you can imagine it, let's bring it to life together.",
-      "checkoutDescription": "Bespoke content creation tailored to your vision",
+      "description": "Got something specific in mind? Tell me what you want, what your limits are, and when you need it.",
+      "checkoutDescription": "A custom request for photos, video, or something else",
       "price": "Quote on request",
       "checkoutPrice": "Quote on request",
       "emoji": "✨",
       "includes": [
-        "Your boundaries & limits",
+        "Boundaries",
         "Turnaround time",
         "Payment terms",
         "Revisions included"
@@ -84,32 +84,32 @@
     {
       "id": "pricing",
       "question": "How much do your services cost?",
-      "answer": "Tell me what you have in mind, how many photos or clips you want, and your budget. I’ll quote your project before you decide."
+      "answer": "I price each project separately. Send me your idea, how many photos or clips you want, and your budget. I'll send a quote before you book."
     },
     {
       "id": "turnaround",
       "question": "What's your turnaround time?",
-      "answer": "Have a date in mind? Include it in your brief so we can agree on a delivery date before booking."
+      "answer": "Tell me if you need it by a certain date. We'll agree on a delivery date before you book."
     },
     {
       "id": "payment",
       "question": "What payment methods do you accept?",
-      "answer": "Your quote will set out the payment method, amount, and any deposit before you book."
+      "answer": "I'll include how to pay, what it costs, and any deposit in your quote."
     },
     {
       "id": "boundaries",
       "question": "Do you have any content boundaries?",
-      "answer": "I work within the rubber, latex, and gimp aesthetic. Specific limits and hard boundaries can be discussed during our initial consultation. Communication and consent are always the priority."
+      "answer": "Rubber and latex are my thing. Let's talk about what you're comfortable with and what we each want to keep off-limits before we shoot."
     },
     {
       "id": "custom",
       "question": "Can you do custom requests?",
-      "answer": "Absolutely. Custom orders are my specialty. Let's chat about your vision and I'll put together a quote that works for both of us. The weirder, the better."
+      "answer": "Yes. Send me your idea and I'll let you know what I can do. The weirder, the better."
     },
     {
       "id": "revisions",
       "question": "What's your revision policy?",
-      "answer": "We’ll agree on the edits included in your quote and how to handle additional changes."
+      "answer": "We'll talk about how many edits are included when I send your quote."
     },
     {
       "id": "privacy",

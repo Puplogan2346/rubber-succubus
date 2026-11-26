@@ -17,12 +17,12 @@ const legalLinks = [
   { label: "2257", path: "/2257" },
 ];
 
-export default function Footer() {
+export default function Footer({ hasBookingBar = false }: { hasBookingBar?: boolean }) {
   const [, navigate] = useLocation();
 
   return (
     <footer className="border-t border-red-900/20 bg-black/50">
-      <div className="max-w-6xl mx-auto px-6 py-12">
+      <div className={`max-w-6xl mx-auto px-4 pt-10 sm:px-6 md:pb-12 ${hasBookingBar ? "pb-[calc(5.25rem+env(safe-area-inset-bottom))]" : "pb-[calc(2.5rem+env(safe-area-inset-bottom))]"}`}>
         <div className="grid md:grid-cols-3 gap-8 mb-8">
           {/* Brand */}
           <div>
@@ -49,7 +49,7 @@ export default function Footer() {
                   onClick={() => navigate(link.path)}
                   onMouseEnter={() => prefetchRoute(link.path)}
                   onFocus={() => prefetchRoute(link.path)}
-                  className="text-left text-sm text-cream/50 hover:text-cream transition-colors py-1"
+                  className="text-left text-sm text-cream/70 hover:text-cream transition-colors py-2"
                 >
                   {link.label}
                 </button>
@@ -64,7 +64,7 @@ export default function Footer() {
             </h4>
             <a
               href={`mailto:${brand.email}`}
-              className="text-sm text-cream/50 hover:text-cream transition-colors block mb-2"
+              className="text-sm text-cream/70 hover:text-cream transition-colors block [overflow-wrap:anywhere] mb-2"
             >
               {brand.email}
             </a>
@@ -72,7 +72,7 @@ export default function Footer() {
               href={brand.twitterUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-cream/50 hover:text-cream transition-colors block"
+              className="text-sm text-cream/70 hover:text-cream transition-colors block [overflow-wrap:anywhere]"
             >
               {brand.handle} on X
             </a>
@@ -80,11 +80,11 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-red-900/20 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="border-t border-red-900/20 pt-6 flex flex-wrap flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-xs text-cream/40">
             &copy; {new Date().getFullYear()} {brand.name}. All rights reserved.
           </p>
-          <div className="flex items-center gap-4 text-xs text-cream/30">
+          <div className="flex items-center gap-4 text-xs text-cream/60">
             {legalLinks.map((link) => (
               <button
                 key={link.path}
@@ -95,14 +95,14 @@ export default function Footer() {
               </button>
             ))}
           </div>
-          <p className="text-xs text-cream/30">
-            18+ Adult Content. By using this site, you confirm you are of legal age.
+          <p className="text-xs text-cream/60">
+            Adults only (18+).
           </p>
           {/* Owner-only content editor; the link exists only inside the iPhone app. */}
           {Capacitor.isNativePlatform() && (
             <button
               onClick={() => navigate("/admin")}
-              className="text-xs text-cream/30 hover:text-cream/60 transition-colors"
+              className="text-xs text-cream/60 hover:text-cream transition-colors"
             >
               Admin
             </button>

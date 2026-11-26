@@ -11,7 +11,7 @@
 
 /* Smooth scrolling for all navigation and anchor links */
 html {
-  scroll-padding-top: 80px;
+  scroll-padding-top: calc(80px + env(safe-area-inset-top));
 }
 
 @media (prefers-reduced-motion: no-preference) {

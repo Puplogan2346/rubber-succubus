@@ -121,10 +121,10 @@ export default function Connect() {
             transition={{ duration: 0.5 }}
             className="pt-12 mb-16"
           >
-            <h1 className="heading-shine text-4xl md:text-5xl font-serif italic mb-4">Let's Connect</h1>
+            <h1 className="heading-shine text-4xl md:text-5xl font-serif italic mb-4">Find me</h1>
             <div className="garnet-rule max-w-[50px] mb-6" />
             <p className="text-cream/60 max-w-2xl text-base md:text-lg font-light leading-relaxed">
-              Follow me across all platforms to stay updated on new content, behind-the-scenes moments, and exclusive drops.
+              My profiles are below. For a custom shoot or a collab, send me a note.
             </p>
           </m.div>
 
@@ -172,7 +172,7 @@ export default function Connect() {
               </div>
               <div>
                 <h3 className="font-serif italic text-lg mb-1">Email</h3>
-                <p className="text-cream/50 text-sm mb-3 font-light">For custom orders, inquiries, or just to chat:</p>
+                <p className="text-cream/50 text-sm mb-3 font-light">For custom work and collabs.</p>
                 <a href={`mailto:${brand.email}`} className="text-red-400 hover:text-red-300 transition-colors text-sm underline underline-offset-2">
                   {brand.email}
                 </a>
@@ -188,11 +188,11 @@ export default function Connect() {
             transition={{ delay: 0.3, duration: 0.5 }}
             className="p-6 md:p-8 border border-red-900/25 bg-black/30 rounded-sm mb-8"
           >
-            <h3 className="font-serif italic text-2xl mb-2">Send a Message</h3>
+            <h3 className="font-serif italic text-2xl mb-2">Write to me</h3>
             <p className="text-cream/45 text-sm mb-6 font-light">
               {isConfigured(integrations.formspreeFormId)
                 ? "Send your message here."
-                : "This form opens a draft in your email app. Review it there and press send."}
+                : "This opens a draft in your email app. You can edit it before sending."}
             </p>
 
             {contactStatus === "success" ? (
@@ -279,7 +279,7 @@ export default function Connect() {
                         setContactForm({ ...contactForm, subject: e.target.value });
                         if (contactErrors.subject) setContactErrors({ ...contactErrors, subject: undefined });
                       }}
-                      placeholder="Custom order, collaboration, general inquiry..."
+                      placeholder="Custom order, collab, or question"
                       className={`w-full bg-black/50 border px-4 py-4 text-base sm:text-sm text-cream placeholder-cream/25 focus:outline-none focus:bg-black/70 transition-all rounded-sm ${
                         contactErrors.subject ? "border-red-500 focus:border-red-500" : "border-red-900/30 focus:border-red-600"
                       }`}
@@ -308,7 +308,7 @@ export default function Connect() {
                         setContactForm({ ...contactForm, message: e.target.value });
                         if (contactErrors.message) setContactErrors({ ...contactErrors, message: undefined });
                       }}
-                      placeholder="Tell me what you're looking for..."
+                      placeholder="What do you have in mind?"
                       className={`w-full bg-black/50 border px-4 py-3 text-cream placeholder-cream/25 focus:outline-none focus:bg-black/70 transition-all rounded-sm resize-none text-sm ${
                         contactErrors.message ? "border-red-500 focus:border-red-500" : "border-red-900/30 focus:border-red-600"
                       }`}
@@ -359,9 +359,9 @@ export default function Connect() {
             transition={{ delay: 0.4, duration: 0.5 }}
             className="p-6 md:p-8 border border-red-900/25 bg-black/30 rounded-sm"
           >
-            <h3 className="font-serif italic text-2xl mb-2">Stay in the Loop</h3>
+            <h3 className="font-serif italic text-2xl mb-2">Email updates</h3>
             <p className="text-cream/50 text-sm mb-6 font-light">
-              Get notified when new content drops, special offers, and exclusive announcements.
+              Get an email when I have something new to share.
             </p>
             {newsletterStatus === "success" ? (
               <m.div

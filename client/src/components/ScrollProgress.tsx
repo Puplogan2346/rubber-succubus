@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Thin garnet line along the bottom edge of the fixed nav that fills as the
+ * Thin garnet line along the bottom edge of the sticky nav that fills as the
  * page scrolls — matches the garnet-rule dividers. Pages shorter than the
  * viewport keep it empty.
  */

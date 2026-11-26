@@ -23,7 +23,7 @@ const FORMATS = [
   { id: "photo", label: "Photo Set", icon: Camera, blurb: "Stills, edited and delivered" },
   { id: "video", label: "Video", icon: Film, blurb: "A clip made to your brief" },
   { id: "social", label: "Social Content", icon: Smartphone, blurb: "Made for your feed" },
-  { id: "other", label: "Something Else", icon: Sparkles, blurb: "Surprise me — I love weird" },
+  { id: "other", label: "Something Else", icon: Sparkles, blurb: "Surprise me" },
 ] as const;
 
 const VIBES = ["Shiny", "Dark", "Playful", "Sensual", "Dominant", "Soft", "Chaotic", "Elegant"];
@@ -42,7 +42,7 @@ interface Errors {
 export default function CustomOrder() {
   usePageMeta({
     title: "Custom Order",
-    description: "Build your custom content brief — format, vibe, budget, and timeline.",
+    description: "Tell me what you want to make and request a quote.",
   });
   const [, navigate] = useLocation();
 
@@ -169,10 +169,10 @@ export default function CustomOrder() {
             transition={{ duration: 0.5 }}
             className="mb-10"
           >
-            <h1 className="heading-shine text-4xl md:text-5xl font-serif italic mb-4">Build Your Custom Order</h1>
+            <h1 className="heading-shine text-4xl md:text-5xl font-serif italic mb-4">Request a custom shoot</h1>
             <div className="garnet-rule max-w-[50px] mb-6" />
             <p className="text-cream/60 font-light">
-              Three quick steps. The more you tell me, the better it gets.
+              Tell me what you're after, and I'll get back to you with a quote.
             </p>
           </m.div>
 
@@ -196,7 +196,7 @@ export default function CustomOrder() {
                 className="border border-red-900/25 bg-black/30 p-6 md:p-8 rounded-sm"
               >
                 <h3 className="font-serif italic text-xl mb-1">What are we making?</h3>
-                <p className="text-cream/40 text-xs mb-6">Pick a format, then set the mood.</p>
+                <p className="text-cream/40 text-xs mb-6">Pick a format and tell me the vibe.</p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
                   {FORMATS.map((f) => (
@@ -270,9 +270,9 @@ export default function CustomOrder() {
                 transition={{ duration: 0.3 }}
                 className="border border-red-900/25 bg-black/30 p-6 md:p-8 rounded-sm"
               >
-                <h3 className="font-serif italic text-xl mb-1">Tell me your vision</h3>
+                <h3 className="font-serif italic text-xl mb-1">What's the idea?</h3>
                 <p className="text-cream/40 text-xs mb-6">
-                  Outfit, scenario, references, boundaries — anything that helps.
+                  Tell me the look, any references, and what to keep off-limits.
                 </p>
 
                 <label
@@ -387,28 +387,28 @@ export default function CustomOrder() {
                   </m.div>
                 ) : (
                   <>
-                    <h3 className="font-serif italic text-xl mb-1">Almost there</h3>
+                    <h3 className="font-serif italic text-xl mb-1">Your contact details</h3>
                     <p className="text-cream/40 text-xs mb-6">{isConfigured(integrations.formspreeFormId) ? "Where do I send your quote?" : "Add your contact details, then review and send the brief in your email app."}</p>
 
                     {/* Summary */}
                     <div className="space-y-2 mb-6 p-4 bg-black/40 border border-red-900/15 rounded-sm text-sm">
-                      <div className="flex justify-between">
+                      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
                         <span className="text-cream/45">Format</span>
-                        <span className="text-cream/90">{formatLabel}</span>
+                        <span className="text-right text-cream/90 [overflow-wrap:anywhere]">{formatLabel}</span>
                       </div>
-                      <div className="flex justify-between">
+                      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
                         <span className="text-cream/45">Vibe</span>
-                        <span className="text-cream/90 text-right">
+                        <span className="text-right text-cream/90 [overflow-wrap:anywhere]">
                           {vibes.length ? vibes.join(", ") : "Your call"}
                         </span>
                       </div>
-                      <div className="flex justify-between">
+                      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
                         <span className="text-cream/45">Budget</span>
-                        <span className="text-cream/90">{budget}</span>
+                        <span className="text-right text-cream/90 [overflow-wrap:anywhere]">{budget}</span>
                       </div>
-                      <div className="flex justify-between">
+                      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
                         <span className="text-cream/45">Timeline</span>
-                        <span className="text-cream/90">{timeline}</span>
+                        <span className="text-right text-cream/90 [overflow-wrap:anywhere]">{timeline}</span>
                       </div>
                     </div>
 

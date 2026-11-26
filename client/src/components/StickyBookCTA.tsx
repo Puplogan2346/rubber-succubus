@@ -34,7 +34,7 @@ export default function StickyBookCTA() {
             data-haptic="medium"
             className="w-full btn-sheen bg-red-700 hover:bg-red-600 text-white py-3 rounded-sm uppercase tracking-wider font-semibold text-sm flex items-center justify-center gap-2"
           >
-            Book a Session
+            See services
             <ArrowRight className="w-4 h-4" />
           </button>
         </m.div>

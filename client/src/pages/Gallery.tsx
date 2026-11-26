@@ -12,7 +12,7 @@ import StickyBookCTA from "@/components/StickyBookCTA";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function Gallery() {
-  usePageMeta({ title: "Portfolio", description: "A showcase of photography, videography, and custom content celebrating rubber, latex, and gimp aesthetics." });
+  usePageMeta({ title: "Portfolio", description: "Rubber and latex photos and video by Rubber Succubus." });
   const [, navigate] = useLocation();
 
   // Real photos only — the lightbox navigates within these
@@ -65,7 +65,7 @@ export default function Gallery() {
             <h1 className="heading-shine text-4xl md:text-5xl font-serif italic mb-4">Portfolio</h1>
             <div className="garnet-rule max-w-[50px] mb-6" />
             <p className="text-cream/60 max-w-2xl text-base md:text-lg font-light leading-relaxed">
-              {published.length ? "Photography, video, and custom work in rubber and latex." : "For a look at my work, visit my social profiles or ask about a shoot."}
+              {published.length ? "Photos, clips, and custom work I can share here." : "You can see my work on my socials."}
             </p>
           </m.div>
 
@@ -149,17 +149,17 @@ export default function Gallery() {
             transition={{ duration: 0.5 }}
             className="p-8 md:p-10 border border-red-900/30 bg-gradient-to-br from-red-950/10 to-black/40 rounded-sm text-center"
           >
-            <h3 className="text-2xl md:text-3xl font-serif italic mb-4">Want to See More?</h3>
+            <h3 className="text-2xl md:text-3xl font-serif italic mb-4">See more of my work</h3>
             <p className="text-cream/50 mb-8 max-w-lg mx-auto font-light">
-              Find recent work on my social profiles or get in touch with a project idea.
+              Have something of your own in mind? Take a look at what I shoot.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Magnetic>
                 <Button
                   onClick={() => navigate("/connect")}
-                  className="btn-sheen bg-red-700 hover:bg-red-600 text-white px-8 py-3 uppercase tracking-wider font-semibold flex items-center gap-2"
+                  className="btn-sheen bg-red-700 hover:bg-red-600 text-white h-auto min-h-11 w-full whitespace-normal px-4 py-3 font-semibold sm:w-auto"
                 >
-                  Follow My Socials
+                  My links
                   <ExternalLink className="w-4 h-4" />
                 </Button>
               </Magnetic>
@@ -167,9 +167,9 @@ export default function Gallery() {
                 <Button
                   onClick={() => navigate("/services")}
                   variant="outline"
-                  className="border-red-700/60 text-red-400 hover:bg-red-950/30 hover:border-red-600 px-8 py-3 uppercase tracking-wider transition-all"
+                  className="border-red-700/60 text-red-400 hover:bg-red-950/30 hover:border-red-600 h-auto min-h-11 w-full whitespace-normal px-4 py-3 transition-all sm:w-auto"
                 >
-                  Book a Session
+                  See services
                 </Button>
               </Magnetic>
             </div>
@@ -196,7 +196,7 @@ export default function Gallery() {
             autoFocus
             onClick={() => setLightboxIndex(null)}
             aria-label="Close"
-            className="absolute top-4 right-4 p-2 text-cream/60 hover:text-cream transition-colors z-10"
+            className="absolute top-[calc(1rem+env(safe-area-inset-top))] right-[calc(1rem+env(safe-area-inset-right))] p-2.5 text-cream/75 hover:text-cream transition-colors z-10"
           >
             <X className="w-6 h-6" />
           </button>
@@ -249,7 +249,7 @@ export default function Gallery() {
           {photos.length > 1 && (
             <p
               aria-hidden="true"
-              className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs tracking-[0.25em] text-cream/50 tabular-nums"
+              className="absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 text-xs tracking-[0.25em] text-cream/50 tabular-nums"
             >
               {lightboxIndex + 1} / {photos.length}
             </p>
@@ -258,7 +258,7 @@ export default function Gallery() {
       )}
 
       <StickyBookCTA />
-      <Footer />
+      <Footer hasBookingBar />
     </PageWrapper>
   );
 }

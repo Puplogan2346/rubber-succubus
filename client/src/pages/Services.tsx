@@ -1,181 +1,116 @@
 import { Button } from "@/components/ui/button";
-import { useLocation } from "wouter";
+import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 import { m } from "framer-motion";
 import PageWrapper from "@/components/PageWrapper";
 import Footer from "@/components/Footer";
-import Magnetic from "@/components/Magnetic";
 import TiltCard from "@/components/TiltCard";
 import { commissions, services } from "@/config/site";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 const PROCESS_STEPS = [
   {
-    title: "Send your brief",
-    copy: "Use the custom order builder or the contact form — format, vibe, budget, timeline.",
+    title: "Tell me what you want",
+    copy: "Send me the idea, your budget, and when you need it.",
   },
   {
-    title: "We talk it through",
-    copy: "We discuss the concept, the format, and what fits your budget.",
+    title: "I’ll send you a quote",
+    copy: "We’ll agree on what you’re getting, what it costs, and when it’s due.",
   },
   {
-    title: "Agree on the details",
-    copy: "Your quote covers the deliverables, timing, and payment terms.",
-  },
-  {
-    title: "Create & deliver",
-    copy: "Once we agree on the brief, I make the work and deliver it in the agreed format.",
+    title: "I’ll make it",
+    copy: "Once we’ve agreed on the details, I’ll get to work.",
   },
 ];
 
 export default function Services() {
-  usePageMeta({ title: "Services", description: "Custom photography, videography, social content, and bespoke orders. Book a session with Rubber Succubus." });
-  const [, navigate] = useLocation();
+  usePageMeta({ title: "Services", description: "Book a shoot or request custom photos and video from Rubber Succubus." });
 
   return (
     <PageWrapper>
-      <div className="pb-20 px-6">
+      <div className="px-4 pb-16 sm:px-6 sm:pb-20">
         <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
+          <m.header
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="pt-12 mb-16"
+            className="pt-8 mb-8 sm:pt-12 sm:mb-12"
           >
-            <h1 className="heading-shine text-4xl md:text-5xl font-serif italic mb-4">What I Offer</h1>
-            <div className="garnet-rule max-w-[50px] mb-6" />
-            <p className="text-cream/60 max-w-2xl text-base md:text-lg font-light leading-relaxed">
-              Custom content creation tailored to your vision. Whether you need photography, videography,
-              or something completely unique, let's make it happen.
+            <h1 className="heading-shine text-4xl md:text-5xl font-serif italic mb-4">Work with me</h1>
+            <div className="garnet-rule max-w-[50px] mb-5" />
+            <p className="text-cream/75 max-w-xl text-base md:text-lg leading-relaxed">
+              Got a shoot in mind? I make photos, videos, and custom sets. Tell me what you want to see.
             </p>
             {commissions.status !== "open" && (
-              <p className="mt-5 inline-block text-xs uppercase tracking-widest px-4 py-2 border border-red-900/40 bg-red-950/20 text-red-300/90 rounded-sm">
-                {commissions.status === "waitlist"
-                  ? "Currently waitlist only — new briefs join the queue"
-                  : "Commissions are closed right now — follow socials for reopening"}
+              <p className="mt-4 text-sm text-red-300">
+                {commissions.status === "waitlist" ? "I’m taking requests for the waitlist." : "Commissions are closed for now."}
                 {commissions.note ? ` · ${commissions.note}` : ""}
               </p>
             )}
-          </m.div>
+          </m.header>
 
-          {/* Services Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-            {services.map((service, i) => (
-              <m.div
-                key={service.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1, duration: 0.4 }}
-              >
-              <TiltCard className="h-full border border-red-900/30 bg-black/40 p-7 md:p-8 hover:border-red-700/60 transition-colors group rounded-sm overflow-hidden">
-                {/* Gloss overlay */}
-                <div className="absolute inset-0 bg-gradient-to-br from-white/[0.02] to-transparent pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+            {services.map((service) => {
+              const isCustom = service.id === "custom-order";
+              const path = isCustom ? "/custom-order" : `/checkout/${service.id}`;
 
-                {/* Icon & Title */}
-                <div className="flex items-start gap-4 mb-5">
-                  <div className="w-11 h-11 bg-red-950/40 border border-red-900/40 rounded-sm flex items-center justify-center flex-shrink-0 group-hover:border-red-700/60 transition-colors">
-                    <service.icon className="w-5 h-5 text-red-400" />
+              return (
+                <TiltCard
+                  key={service.id}
+                  className="flex min-w-0 flex-col rounded-sm border border-red-900/45 bg-black/40 p-5 transition-colors hover:border-red-700/60 sm:p-7"
+                >
+                  <div className="mb-3 flex items-center gap-3">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-red-900/50 bg-red-950/40">
+                      <service.icon aria-hidden="true" className="size-5 text-red-400" />
+                    </div>
+                    <h2 className="min-w-0 break-words text-xl font-serif italic sm:text-2xl">{service.title}</h2>
                   </div>
-                  <div>
-                    <h3 className="text-xl md:text-2xl font-serif italic group-hover:text-red-300 transition-colors">
-                      {service.title}
-                    </h3>
-                    <p className="text-cream/50 text-sm mt-1 leading-relaxed">{service.description}</p>
-                  </div>
-                </div>
-
-                {/* Includes */}
-                <div className="mb-6 ml-[60px]">
-                  <p className="label-text mb-3">What to discuss</p>
-                  <ul className="space-y-2">
-                    {service.includes.map((item, j) => (
-                      <li key={j} className="text-sm text-cream/60 flex items-center gap-2">
-                        <span className="w-1 h-1 bg-red-400/60 rounded-full flex-shrink-0" />
-                        {item}
+                  <p className="mb-4 break-words text-base leading-relaxed text-cream/75">{service.description}</p>
+                  <ul aria-label="What we’ll plan" className="mb-5 space-y-1.5 text-sm leading-relaxed text-cream/70 sm:mb-6">
+                    {service.includes.map((item, i) => (
+                      <li key={i} className="flex items-baseline gap-2.5">
+                        <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-red-400" />
+                        <span className="min-w-0 break-words">{item}</span>
                       </li>
                     ))}
                   </ul>
-                </div>
 
-                {/* Price & CTA */}
-                <div className="border-t border-red-900/20 pt-5 ml-[60px] flex items-end justify-between">
-                  <div>
-                    <p className="text-[10px] uppercase tracking-widest text-cream/35 mb-1">Pricing</p>
-                    <p className="text-xl font-serif italic text-cream/90">{service.price}</p>
-                  </div>
-                  <Magnetic scale={1.05}>
+                  <div className="mt-auto flex min-w-0 flex-col gap-3 border-t border-red-900/35 pt-4 lg:flex-row lg:items-center lg:justify-between">
+                    <p className="min-w-0 break-words text-sm text-cream/70">{service.price}</p>
                     <Button
-                      onClick={() =>
-                        navigate(service.id === "custom-order" ? "/custom-order" : `/checkout/${service.id}`)
-                      }
-                      className="btn-sheen bg-red-700 hover:bg-red-600 text-white px-5 py-2 text-xs uppercase tracking-wider flex items-center gap-2"
+                      asChild
+                      className="btn-sheen h-auto min-h-11 w-full whitespace-normal bg-red-700 px-4 py-2.5 text-center font-semibold leading-tight text-white hover:bg-red-600 lg:w-auto"
                     >
-                      {service.id === "custom-order" ? "Start a Brief" : "Request a quote"}
-                      <ArrowRight className="w-3 h-3" />
+                      <Link href={path} aria-label={isCustom ? "Tell me about your custom order" : `Get a quote for ${service.title}`}>
+                        {isCustom ? "Tell me your idea" : "Get a quote"}
+                        <ArrowRight aria-hidden="true" className="size-4" />
+                      </Link>
                     </Button>
-                  </Magnetic>
-                </div>
-              </TiltCard>
-              </m.div>
-            ))}
+                  </div>
+                </TiltCard>
+              );
+            })}
           </div>
 
-          {/* How it works */}
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.5 }}
-            className="mt-20"
-          >
-            <h2 className="text-3xl md:text-4xl font-serif italic mb-3">How It Works</h2>
-            <div className="garnet-rule max-w-[40px] mb-10" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {PROCESS_STEPS.map((processStep, i) => (
-                <m.div
-                  key={processStep.title}
-                  initial={{ opacity: 0, y: 15 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ delay: i * 0.08, duration: 0.4 }}
-                  className="relative p-6 pt-10 border border-red-900/25 bg-black/30 rounded-sm overflow-hidden"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute -top-4 -right-1 font-serif italic text-[5.5rem] leading-none text-red-950/50 select-none pointer-events-none"
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="relative font-serif italic text-lg mb-2">{processStep.title}</h3>
-                  <p className="relative text-sm text-cream/50 font-light leading-relaxed">{processStep.copy}</p>
-                </m.div>
+          <section className="mt-12 sm:mt-16">
+            <h2 className="text-3xl font-serif italic mb-5">How booking works</h2>
+            <ol className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              {PROCESS_STEPS.map((step, i) => (
+                <li key={step.title} className="flex gap-3 rounded-sm border border-red-900/30 bg-black/30 p-4 sm:p-5">
+                  <span aria-hidden="true" className="text-sm text-red-300">{i + 1}.</span>
+                  <div>
+                    <h3 className="font-serif italic text-xl mb-1">{step.title}</h3>
+                    <p className="text-sm text-cream/75 leading-relaxed">{step.copy}</p>
+                  </div>
+                </li>
               ))}
-            </div>
-          </m.div>
-
-          {/* Custom Order CTA */}
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="mt-16 p-8 md:p-10 border border-red-900/30 bg-gradient-to-br from-red-950/10 to-black/40 rounded-sm text-center"
-          >
-            <h3 className="text-2xl md:text-3xl font-serif italic mb-4">Have Something Specific in Mind?</h3>
-            <p className="text-cream/50 mb-8 max-w-lg mx-auto font-light">
-              If none of the above fit exactly what you're looking for, build me a brief.
-              I love custom projects and pushing creative boundaries.
+            </ol>
+            <p className="mt-5 text-sm text-cream/75">
+              Have a question first?{" "}
+              <Link href="/connect" className="text-red-300 underline underline-offset-4 hover:text-red-200">
+                Get in touch
+              </Link>
             </p>
-            <Magnetic className="inline-block">
-              <Button
-                onClick={() => navigate(commissions.status === "closed" ? "/connect" : "/custom-order")}
-                className="btn-sheen bg-red-700 hover:bg-red-600 text-white px-8 py-3 uppercase tracking-wider font-semibold"
-              >
-                {commissions.status === "closed" ? "Get in Touch" : "Build Your Custom Order"}
-              </Button>
-            </Magnetic>
-          </m.div>
+          </section>
         </div>
       </div>
 

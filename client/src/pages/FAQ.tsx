@@ -50,11 +50,8 @@ export default function FAQ() {
             transition={{ duration: 0.5 }}
             className="pt-12 mb-16"
           >
-            <h1 className="heading-shine text-4xl md:text-5xl font-serif italic mb-4">Frequently Asked Questions</h1>
+            <h1 className="heading-shine text-4xl md:text-5xl font-serif italic mb-4">FAQ</h1>
             <div className="garnet-rule max-w-[50px] mb-6" />
-            <p className="text-cream/60 text-base md:text-lg font-light">
-              Got questions? I've probably answered them below. If not, reach out and I'll get back to you.
-            </p>
           </m.div>
 
           {/* FAQ Accordion */}
@@ -94,9 +91,9 @@ export default function FAQ() {
             className="mt-16 p-8 md:p-10 border border-red-900/30 bg-gradient-to-br from-red-950/10 to-black/40 rounded-sm text-center"
           >
             <MessageCircle className="w-8 h-8 text-red-400/60 mx-auto mb-4" />
-            <h3 className="text-2xl md:text-3xl font-serif italic mb-4">Still Have Questions?</h3>
+            <h3 className="text-2xl md:text-3xl font-serif italic mb-4">Have another question?</h3>
             <p className="text-cream/50 mb-8 max-w-md mx-auto font-light">
-              Reach out directly. I'm happy to discuss your project in detail and answer anything not covered here.
+              Tell me what you have in mind.
             </p>
             <Magnetic className="inline-block">
               <Button

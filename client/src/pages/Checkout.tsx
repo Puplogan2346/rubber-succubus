@@ -28,7 +28,7 @@ export default function Checkout() {
   const serviceId = params?.serviceId || "custom-order";
 
   const service = getService(serviceId);
-  usePageMeta({ title: `Book ${service.checkoutTitle}` });
+  usePageMeta({ title: service.checkoutTitle });
   const stripeLink = integrations.stripePaymentLinks[service.id];
   const isStripeConfigured = isConfigured(stripeLink);
 
@@ -79,7 +79,7 @@ export default function Checkout() {
 
   return (
     <PageWrapper>
-      <div className="pb-20 px-6 flex items-start justify-center min-h-[calc(100vh-72px)]">
+      <div className="pb-20 px-4 sm:px-6 flex items-start justify-center min-h-[calc(100svh-4rem)]">
         <div className="max-w-lg w-full mt-8 md:mt-12">
 
           {/* Back button */}
@@ -125,17 +125,16 @@ export default function Checkout() {
             transition={{ delay: 0.1 }}
             className="border border-red-900/25 bg-black/30 p-6 mb-6 rounded-sm"
           >
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-red-950/40 border border-red-900/40 rounded-sm flex items-center justify-center text-2xl">
+            <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
+              <div className="w-12 h-12 shrink-0 bg-red-950/40 border border-red-900/40 rounded-sm flex items-center justify-center text-2xl">
                 {service.emoji}
               </div>
-              <div className="flex-1">
+              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 <h2 className="text-lg font-serif italic">{service.checkoutTitle}</h2>
                 <p className="text-cream/45 text-xs mt-0.5">{service.checkoutDescription}</p>
               </div>
-              <div className="text-right">
-                <p className="text-[10px] uppercase tracking-widest text-cream/35">Pricing</p>
-                <p className="text-lg font-serif italic text-red-400">{service.checkoutPrice}</p>
+              <div className="basis-full sm:basis-auto sm:max-w-36 sm:text-right">
+                <p className="text-sm text-red-300 [overflow-wrap:anywhere]">{service.checkoutPrice}</p>
               </div>
             </div>
           </m.div>
@@ -152,7 +151,7 @@ export default function Checkout() {
                 className="border border-red-900/25 bg-black/30 p-6 md:p-8 rounded-sm mb-6"
               >
                 <h3 className="font-serif italic text-xl mb-1">Your Details</h3>
-                <p className="text-cream/40 text-xs mb-6">Tell me a bit about yourself and your project.</p>
+                <p className="text-cream/40 text-xs mb-6">Add your name, email, and what you'd like to make.</p>
 
                 <form onSubmit={handleFormSubmit} className="space-y-4">
                   {/* Name Field */}
@@ -219,16 +218,16 @@ export default function Checkout() {
 
                   {/* Project Details */}
                   <div>
-                    <label htmlFor="checkout-details" className="block text-[10px] uppercase tracking-widest text-cream/40 mb-2">Project Vision</label>
+                    <label htmlFor="checkout-details" className="block text-[10px] uppercase tracking-widest text-cream/40 mb-2">Project details</label>
                     <textarea
                       id="checkout-details"
                       rows={4}
                       value={form.details}
                       onChange={(e) => setForm({ ...form, details: e.target.value })}
-                      placeholder="Tell me what you're imagining... the more detail, the better."
+                      placeholder="What do you want to shoot? Any date or location in mind?"
                       className="w-full bg-black/50 border border-red-900/30 px-4 py-4 text-base sm:text-sm text-cream placeholder-cream/25 focus:outline-none focus:border-red-600 focus:bg-black/70 transition-all rounded-sm resize-none"
                     />
-                    <p className="text-xs text-cream/30 mt-1">Optional but recommended for custom projects</p>
+                    <p className="text-xs text-cream/30 mt-1">Optional</p>
                   </div>
 
                   <m.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
@@ -253,8 +252,8 @@ export default function Checkout() {
                 <h3 className="font-serif italic text-xl mb-1">{isStripeConfigured ? "Confirm & pay" : "Review your inquiry"}</h3>
                 <p className="text-cream/40 text-xs mb-6">
                   {isStripeConfigured
-                    ? "Review your details and complete payment securely through Stripe."
-                    : "Open the draft in your email app, review it, and press send to request a quote."}
+                    ? "Check your details, then pay through Stripe."
+                    : "Open your email draft and send it to ask for a quote."}
                 </p>
 
                 {/* Error Message */}
@@ -272,22 +271,22 @@ export default function Checkout() {
 
                 {/* Summary */}
                 <div className="space-y-3 mb-6 p-4 bg-black/40 border border-red-900/15 rounded-sm">
-                  <div className="flex justify-between text-sm">
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 text-sm">
                     <span className="text-cream/45">Name</span>
-                    <span className="text-cream/90 font-medium">{form.name}</span>
+                    <span className="text-right text-cream/90 font-medium [overflow-wrap:anywhere]">{form.name}</span>
                   </div>
-                  <div className="flex justify-between text-sm">
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 text-sm">
                     <span className="text-cream/45">Email</span>
-                    <span className="text-cream/90 font-medium">{form.email}</span>
+                    <span className="text-right text-cream/90 font-medium [overflow-wrap:anywhere]">{form.email}</span>
                   </div>
-                  <div className="flex justify-between text-sm">
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 text-sm">
                     <span className="text-cream/45">Service</span>
-                    <span className="text-cream/90 font-medium">{service.checkoutTitle}</span>
+                    <span className="text-right text-cream/90 font-medium [overflow-wrap:anywhere]">{service.checkoutTitle}</span>
                   </div>
                   {form.details && (
                     <div className="border-t border-red-900/15 pt-3">
-                      <p className="text-cream/45 text-xs mb-1">Project Vision</p>
-                      <p className="text-cream/70 text-sm">{form.details}</p>
+                      <p className="text-cream/45 text-xs mb-1">Project details</p>
+                      <p className="text-cream/70 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]">{form.details}</p>
                     </div>
                   )}
                 </div>

@@ -33,7 +33,7 @@ export default function Navigation() {
     navigate(path);
   };
 
-  // While the mobile menu is open: close on Escape, lock body scroll, and
+  // While the mobile menu is open: close on Escape or desktop resize, lock body scroll, and
   // move focus into the menu; focus returns to the toggle on close.
   useEffect(() => {
     if (!mobileOpen) return;
@@ -41,7 +41,12 @@ export default function Navigation() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMobileOpen(false);
     };
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileOpen(false);
+    };
     document.addEventListener("keydown", handleKeyDown);
+    desktop.addEventListener("change", handleViewportChange);
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -49,6 +54,7 @@ export default function Navigation() {
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      desktop.removeEventListener("change", handleViewportChange);
       document.body.style.overflow = previousOverflow;
       toggleRef.current?.focus();
     };
@@ -56,19 +62,19 @@ export default function Navigation() {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-md border-b border-red-900/20 pt-[env(safe-area-inset-top)]">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+      <nav className="sticky top-0 z-50 bg-black/90 backdrop-blur-md border-b border-red-900/20 pt-[env(safe-area-inset-top)]">
+        <div className="max-w-6xl mx-auto flex min-h-16 items-center justify-between gap-3 px-4 py-2 sm:px-6">
           {/* Logo */}
           <button
             onClick={() => handleNavigation("/")}
             onMouseEnter={() => prefetchRoute("/")}
             onFocus={() => prefetchRoute("/")}
-            className="flex items-center gap-3 group"
+            className="group flex min-h-11 min-w-0 items-center gap-2.5"
           >
-            <div className="w-9 h-9 bg-gradient-to-br from-red-800 to-red-950 rounded-full flex items-center justify-center border border-red-700/60 group-hover:border-red-500 transition-colors">
+            <div className="w-9 h-9 shrink-0 bg-gradient-to-br from-red-800 to-red-950 rounded-full flex items-center justify-center border border-red-700/60 group-hover:border-red-500 transition-colors">
               <span className="text-lg font-serif italic text-red-200">R</span>
             </div>
-            <span className="text-xl font-serif italic text-cream/90 hidden sm:block group-hover:text-cream transition-colors">
+            <span className="text-lg text-left leading-tight font-serif italic text-cream/90 sm:text-xl group-hover:text-cream transition-colors">
               {brand.name}
             </span>
           </button>
@@ -130,7 +136,7 @@ export default function Navigation() {
           <button
             ref={toggleRef}
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 hover:bg-red-950/30 rounded transition-colors"
+            className="md:hidden flex size-11 shrink-0 items-center justify-center rounded hover:bg-red-950/30 transition-colors"
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
@@ -155,9 +161,9 @@ export default function Navigation() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 bg-black/98 pt-[calc(5rem+env(safe-area-inset-top))] px-6 overflow-y-auto"
+            className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-black/98 px-4 pt-[calc(4rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 md:hidden"
           >
-            <div className="flex flex-col gap-2 max-w-sm mx-auto mt-8">
+            <div className="flex flex-col gap-2 max-w-sm mx-auto mt-4">
               {navItems.map((item, i) => (
                 <m.button
                   key={item.path}
@@ -219,7 +225,7 @@ export default function Navigation() {
                 }}
                 className="mt-6 text-sm uppercase tracking-widest text-cream/40 hover:text-cream/60 transition-colors"
               >
-                ← Back to Home
+                ← Home
               </m.button>
             </div>
           </m.div>
