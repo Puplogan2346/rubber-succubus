@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useLocation } from "wouter";
 import { Mail, ExternalLink, Send, CheckCircle, AlertCircle, Loader, Gift } from "lucide-react";
 import { m } from "framer-motion";
 import PageWrapper from "@/components/PageWrapper";
@@ -22,8 +21,7 @@ interface NewsletterErrors {
 }
 
 export default function Connect() {
-  usePageMeta({ title: "Connect", description: "All socials, contact form, and newsletter signup." });
-  const [, navigate] = useLocation();
+  usePageMeta({ title: "Connect", description: "Social profiles and booking inquiries." });
 
   const [contactForm, setContactForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [contactStatus, setContactStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
@@ -97,12 +95,6 @@ export default function Connect() {
       return;
     }
 
-    if (!isConfigured(integrations.mailchimpActionUrl)) {
-      notifySuccess();
-      window.location.href = `mailto:${brand.email}?subject=Newsletter%20Signup&body=Please%20add%20me%20to%20your%20newsletter%3A%20${encodeURIComponent(newsletterEmail)}`;
-      return;
-    }
-
     setNewsletterStatus("sending");
     try {
       const formData = new FormData();
@@ -146,30 +138,22 @@ export default function Connect() {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
               {orderedSocialLinks.map((social, i) => (
                 <m.a
-                  key={i}
-                  href={social.live ? social.url : undefined}
-                  target={social.live ? "_blank" : undefined}
+                  key={social.name}
+                  href={social.url}
+                  target="_blank"
                   rel="noopener noreferrer"
-                  aria-disabled={social.live ? undefined : true}
-                  tabIndex={social.live ? undefined : -1}
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15 + i * 0.04, duration: 0.3 }}
-                  whileHover={social.live ? { y: -3, borderColor: "rgba(185, 28, 28, 0.5)" } : {}}
-                  className={`p-5 border bg-black/30 transition-all block rounded-sm ${
-                    social.live
-                      ? "border-red-900/30 hover:bg-red-950/15 cursor-pointer"
-                      : "border-red-900/15 opacity-40 cursor-not-allowed pointer-events-none"
-                  }`}
+                  whileHover={{ y: -3, borderColor: "rgba(185, 28, 28, 0.5)" }}
+                  className="p-5 border border-red-900/30 bg-black/30 hover:bg-red-950/15 transition-all block rounded-sm"
                 >
                   <div className="text-3xl mb-2">{social.emoji}</div>
                   <h3 className="font-serif italic text-sm md:text-base mb-0.5">{social.name}</h3>
                   <p className="text-xs text-cream/45">{social.handle}</p>
-                  {social.live && (
-                    <div className="flex items-center gap-1 text-[10px] text-red-400/70 mt-2 uppercase tracking-wider">
+                  <div className="flex items-center gap-1 text-[10px] text-red-400/70 mt-2 uppercase tracking-wider">
                       Visit <ExternalLink className="w-2.5 h-2.5" />
-                    </div>
-                  )}
+                  </div>
                 </m.a>
               ))}
             </div>
@@ -206,7 +190,9 @@ export default function Connect() {
           >
             <h3 className="font-serif italic text-2xl mb-2">Send a Message</h3>
             <p className="text-cream/45 text-sm mb-6 font-light">
-              Fill out the form below and your message will be sent directly to my inbox.
+              {isConfigured(integrations.formspreeFormId)
+                ? "Send your message here."
+                : "This form opens a draft in your email app. Review it there and press send."}
             </p>
 
             {contactStatus === "success" ? (
@@ -358,7 +344,7 @@ export default function Connect() {
                     ) : (
                       <>
                         <Send className="w-4 h-4" />
-                        Send Message
+                        {isConfigured(integrations.formspreeFormId) ? "Send message" : "Open email draft"}
                       </>
                     )}
                   </Button>
@@ -367,8 +353,7 @@ export default function Connect() {
             )}
           </m.div>
 
-          {/* Newsletter Signup */}
-          <m.div
+          {isConfigured(integrations.mailchimpActionUrl) && <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.5 }}
@@ -386,7 +371,7 @@ export default function Connect() {
               >
                 <div className="flex items-center gap-3 text-green-400">
                   <CheckCircle className="w-5 h-5 flex-shrink-0" />
-                  <span className="text-sm">You're subscribed! Welcome to the inner circle.</span>
+                  <span className="text-sm">Check your inbox for subscription details.</span>
                 </div>
                 {/* Welcome gift unlock — shown once welcomeGift.url is set in site.ts */}
                 {welcomeGift.url && (
@@ -445,7 +430,7 @@ export default function Connect() {
                 </m.div>
               </form>
             )}
-          </m.div>
+          </m.div>}
         </div>
       </div>
 

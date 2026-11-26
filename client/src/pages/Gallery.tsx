@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
-import { Image, Play, ExternalLink, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { Play, ExternalLink, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { m } from "framer-motion";
 import PageWrapper from "@/components/PageWrapper";
 import Footer from "@/components/Footer";
@@ -16,7 +16,8 @@ export default function Gallery() {
   const [, navigate] = useLocation();
 
   // Real photos only — the lightbox navigates within these
-  const photos = galleryItems.filter((item) => item.type === "photo" && item.src);
+  const published = galleryItems.filter((item) => item.src);
+  const photos = published.filter((item) => item.type === "photo");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
 
@@ -64,21 +65,18 @@ export default function Gallery() {
             <h1 className="heading-shine text-4xl md:text-5xl font-serif italic mb-4">Portfolio</h1>
             <div className="garnet-rule max-w-[50px] mb-6" />
             <p className="text-cream/60 max-w-2xl text-base md:text-lg font-light leading-relaxed">
-              A showcase of my best work. Photography, videography, and custom content
-              celebrating rubber, latex, and gimp aesthetics.
+              {published.length ? "Photography, video, and custom work in rubber and latex." : "For a look at my work, visit my social profiles or ask about a shoot."}
             </p>
           </m.div>
 
           {/* Gallery Grid - Masonry-style with CSS columns */}
-          <div className="columns-1 sm:columns-2 md:columns-3 gap-4 mb-16">
-            {galleryItems.map((item, i) => {
+          {published.length > 0 && <div className="columns-1 sm:columns-2 md:columns-3 gap-4 mb-16">
+            {published.map((item, i) => {
               const tile = (
                 <TiltCard
                   maxTilt={4}
                   className={`${item.aspect} border border-red-900/30 bg-red-950/8 overflow-hidden group rounded-sm`}
                 >
-                  {item.src ? (
-                    /* Real content */
                     <img
                       src={item.src}
                       alt={item.alt ?? ""}
@@ -86,21 +84,6 @@ export default function Gallery() {
                       decoding="async"
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
-                  ) : (
-                    /* Placeholder content */
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="text-center">
-                        {item.type === "video" ? (
-                          <Play className="w-8 h-8 text-red-400/30 mx-auto mb-2 group-hover:text-red-400/60 transition-colors" />
-                        ) : (
-                          <Image className="w-8 h-8 text-red-400/30 mx-auto mb-2 group-hover:text-red-400/60 transition-colors" />
-                        )}
-                        <p className="text-xs text-cream/25 group-hover:text-cream/40 transition-colors">
-                          {item.type === "video" ? "Video" : "Photo"}
-                        </p>
-                      </div>
-                    </div>
-                  )}
 
                   {/* Hover overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
@@ -109,7 +92,7 @@ export default function Gallery() {
                         {item.type === "video" ? "Video Content" : "Photography"}
                       </p>
                       <p className="text-sm text-cream/80 font-serif italic">
-                        {item.src ? item.caption ?? item.alt : "Add your content here"}
+                        {item.caption ?? item.alt}
                       </p>
                     </div>
                   </div>
@@ -156,25 +139,7 @@ export default function Gallery() {
                 </m.div>
               );
             })}
-          </div>
-
-          {/* Empty state message — hidden once real content exists */}
-          {!galleryItems.some((item) => item.src) && (
-            <m.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="text-center p-10 border border-dashed border-red-900/30 rounded-sm mb-16"
-            >
-              <Image className="w-10 h-10 text-red-400/40 mx-auto mb-4" />
-              <h3 className="text-xl font-serif italic mb-2 text-cream/70">Gallery Coming Soon</h3>
-              <p className="text-sm text-cream/40 max-w-md mx-auto">
-                Full portfolio with high-resolution photos and videos is being prepared.
-                Follow my socials for the latest drops.
-              </p>
-            </m.div>
-          )}
+          </div>}
 
           {/* CTA */}
           <m.div
@@ -186,7 +151,7 @@ export default function Gallery() {
           >
             <h3 className="text-2xl md:text-3xl font-serif italic mb-4">Want to See More?</h3>
             <p className="text-cream/50 mb-8 max-w-lg mx-auto font-light">
-              Check out my social media for the full portfolio, behind-the-scenes content, and exclusive drops.
+              Find recent work on my social profiles or get in touch with a project idea.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Magnetic>

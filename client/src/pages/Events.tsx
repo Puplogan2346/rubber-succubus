@@ -1,4 +1,3 @@
-import { useLocation } from "wouter";
 import { Calendar, MapPin, Clock, ExternalLink } from "lucide-react";
 import { m } from "framer-motion";
 import Magnetic from "@/components/Magnetic";
@@ -11,7 +10,7 @@ const isCalendarConfigured = isConfigured(integrations.googleCalendarEmbedSrc);
 
 export default function Events() {
   usePageMeta({ title: "Events", description: "Shoots, collabs, and appearances — where to find Rubber Succubus next." });
-  const [, navigate] = useLocation();
+  const events = upcomingEvents.filter((event) => event.live);
 
   return (
     <PageWrapper>
@@ -52,8 +51,7 @@ export default function Events() {
             </m.div>
           )}
 
-          {/* Google Calendar Embed */}
-          <m.div
+          {isCalendarConfigured && <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.5 }}
@@ -66,7 +64,6 @@ export default function Events() {
               <h2 className="font-serif italic text-xl">Live Calendar</h2>
             </div>
 
-            {isCalendarConfigured ? (
               <div className="border border-red-900/30 overflow-hidden rounded-sm">
                 <iframe
                   src={integrations.googleCalendarEmbedSrc}
@@ -78,17 +75,7 @@ export default function Events() {
                   className="block"
                 />
               </div>
-            ) : (
-              <div className="border border-dashed border-red-900/30 bg-red-950/5 p-12 text-center rounded-sm">
-                <Calendar className="w-10 h-10 text-red-400/30 mx-auto mb-4" />
-                <h4 className="font-serif italic text-xl mb-2 text-cream/70">Calendar Coming Soon</h4>
-                <p className="text-cream/40 text-sm max-w-md mx-auto">
-                  The live calendar will appear here once configured.
-                  Follow me on socials for the latest updates in the meantime.
-                </p>
-              </div>
-            )}
-          </m.div>
+          </m.div>}
 
           {/* Upcoming Events List */}
           <m.div
@@ -97,10 +84,11 @@ export default function Events() {
             transition={{ delay: 0.2, duration: 0.5 }}
             className="mb-16"
           >
-            <h2 className="font-serif italic text-2xl md:text-3xl mb-8">On the Radar</h2>
+            <h2 className="font-serif italic text-2xl md:text-3xl mb-8">Upcoming events</h2>
 
             <div className="space-y-4">
-              {upcomingEvents.map((event, i) => (
+              {events.length === 0 && <p className="text-cream/60">No public dates announced.</p>}
+              {events.map((event, i) => (
                 <m.div
                   key={i}
                   initial={{ opacity: 0, y: 15 }}

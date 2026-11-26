@@ -382,13 +382,13 @@ export default function CustomOrder() {
                   >
                     <Check className="w-5 h-5 flex-shrink-0" />
                     <span className="text-sm">
-                      Brief received! I'll reply within 48 hours with a quote.
+                      Brief received. I’ll follow up by email.
                     </span>
                   </m.div>
                 ) : (
                   <>
                     <h3 className="font-serif italic text-xl mb-1">Almost there</h3>
-                    <p className="text-cream/40 text-xs mb-6">Where do I send your quote?</p>
+                    <p className="text-cream/40 text-xs mb-6">{isConfigured(integrations.formspreeFormId) ? "Where do I send your quote?" : "Add your contact details, then review and send the brief in your email app."}</p>
 
                     {/* Summary */}
                     <div className="space-y-2 mb-6 p-4 bg-black/40 border border-red-900/15 rounded-sm text-sm">
@@ -491,7 +491,7 @@ export default function CustomOrder() {
                             className="w-full btn-sheen bg-red-700 hover:bg-red-600 disabled:bg-red-900 text-white py-3 uppercase tracking-wider font-semibold flex items-center justify-center gap-2"
                           >
                             <Send className="w-4 h-4" />
-                            {status === "sending" ? "Sending..." : "Send My Brief"}
+                            {status === "sending" ? "Sending..." : isConfigured(integrations.formspreeFormId) ? "Send my brief" : "Open email draft"}
                           </Button>
                         </m.div>
                       </div>

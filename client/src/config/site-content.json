@@ -21,8 +21,8 @@
       "checkoutTitle": "Photography Session",
       "description": "Custom photo shoots featuring rubber, latex, and gimp aesthetics. Every shot crafted to capture your vision.",
       "checkoutDescription": "Custom photo shoot with rubber/latex/gimp aesthetic",
-      "price": "[Add your pricing]",
-      "checkoutPrice": "[Add your price]",
+      "price": "Quote on request",
+      "checkoutPrice": "Quote on request",
       "emoji": "📸",
       "includes": [
         "Number of edited photos",
@@ -37,8 +37,8 @@
       "checkoutTitle": "Videography Package",
       "description": "Professional video content creation tailored to your vision. From concept to final cut.",
       "checkoutDescription": "Professional video content creation",
-      "price": "[Add your pricing]",
-      "checkoutPrice": "[Add your price]",
+      "price": "Quote on request",
+      "checkoutPrice": "Quote on request",
       "emoji": "🎬",
       "includes": [
         "Video length & format",
@@ -53,8 +53,8 @@
       "checkoutTitle": "Social Media Content",
       "description": "Curated content for Instagram, TikTok, Twitter, and more. Grow your presence with quality.",
       "checkoutDescription": "Curated content for your favorite platforms",
-      "price": "[Add your pricing]",
-      "checkoutPrice": "[Add your price]",
+      "price": "Quote on request",
+      "checkoutPrice": "Quote on request",
       "emoji": "📱",
       "includes": [
         "Number of posts/reels",
@@ -69,7 +69,7 @@
       "checkoutTitle": "Custom Order",
       "description": "Bespoke content creation. If you can imagine it, let's bring it to life together.",
       "checkoutDescription": "Bespoke content creation tailored to your vision",
-      "price": "[Contact for quote]",
+      "price": "Quote on request",
       "checkoutPrice": "Quote on request",
       "emoji": "✨",
       "includes": [
@@ -84,17 +84,17 @@
     {
       "id": "pricing",
       "question": "How much do your services cost?",
-      "answer": "Photography starts at a per-hour rate, videography packages range depending on scope, and custom orders are quoted individually. Reach out for a detailed quote tailored to your vision."
+      "answer": "Tell me what you have in mind, how many photos or clips you want, and your budget. I’ll quote your project before you decide."
     },
     {
       "id": "turnaround",
       "question": "What's your turnaround time?",
-      "answer": "Standard turnaround is 2-3 weeks for editing and delivery. Rush orders are available for an additional fee. I'll always give you a clear timeline before we start."
+      "answer": "Have a date in mind? Include it in your brief so we can agree on a delivery date before booking."
     },
     {
       "id": "payment",
       "question": "What payment methods do you accept?",
-      "answer": "I accept payments through Stripe (cards), PayPal, and bank transfer. A 50% deposit is required to book your session, with the balance due before final delivery."
+      "answer": "Your quote will set out the payment method, amount, and any deposit before you book."
     },
     {
       "id": "boundaries",
@@ -109,12 +109,12 @@
     {
       "id": "revisions",
       "question": "What's your revision policy?",
-      "answer": "Up to 2 rounds of revisions are included with every order. Additional revisions are available at a per-round fee. I want you to be thrilled with the final result."
+      "answer": "We’ll agree on the edits included in your quote and how to handle additional changes."
     },
     {
       "id": "privacy",
       "question": "Will my order remain private?",
-      "answer": "100% confidential. I never share client content without explicit written permission. Your privacy and discretion are non-negotiable."
+      "answer": "We’ll discuss how the work may be used before the shoot. I ask for written permission before sharing client content."
     }
   ],
   "upcomingEvents": [
@@ -158,7 +158,7 @@
     { "id": 9, "type": "photo", "aspect": "aspect-square" }
   ],
   "socialLinks": [
-    { "name": "OnlyFans", "handle": "[Coming soon]", "url": "#", "emoji": "🔞", "live": false, "priority": 1 },
+    { "name": "OnlyFans", "handle": "@rubber_succubus", "url": "https://onlyfans.com/rubber_succubus", "emoji": "🔞", "live": true, "priority": 1 },
     {
       "name": "Twitter / X",
       "handle": "@Rubber_Succubus",
@@ -168,8 +168,9 @@
       "primary": true,
       "priority": 2
     },
-    { "name": "Telegram", "handle": "@Rubber_Succubus", "url": "https://t.me/rubber_succubus", "emoji": "✈️", "live": true, "priority": 3 },
-    { "name": "Linktree", "handle": "Rubber_Succubus", "url": "https://linktr.ee/Rubber_Succubus", "emoji": "🔗", "live": true, "priority": 4 },
+    { "name": "JustFor.Fans", "handle": "rubber_succubus", "url": "https://justfor.fans/rubber_succubus", "emoji": "🖤", "live": true, "priority": 3 },
+    { "name": "Telegram", "handle": "@Rubber_Succubus", "url": "https://t.me/rubber_succubus", "emoji": "✈️", "live": false, "priority": 3 },
+    { "name": "Linktree", "handle": "Rubber_SuccubusOfficial", "url": "https://linktr.ee/Rubber_SuccubusOfficial", "emoji": "🔗", "live": true, "priority": 0 },
     { "name": "Instagram", "handle": "[Coming soon]", "url": "#", "emoji": "📷", "live": false, "priority": 5 },
     { "name": "FetLife", "handle": "[Coming soon]", "url": "#", "emoji": "🖤", "live": false, "priority": 6 },
     { "name": "Reddit", "handle": "[Coming soon]", "url": "#", "emoji": "🤖", "live": false, "priority": 7 },

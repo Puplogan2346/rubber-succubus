@@ -16,15 +16,15 @@ const PROCESS_STEPS = [
   },
   {
     title: "We talk it through",
-    copy: "I reply within 48 hours with questions, ideas, and a firm quote.",
+    copy: "We discuss the concept, the format, and what fits your budget.",
   },
   {
-    title: "50% deposit books it",
-    copy: "Your slot is locked in. The balance is due before final delivery.",
+    title: "Agree on the details",
+    copy: "Your quote covers the deliverables, timing, and payment terms.",
   },
   {
     title: "Create & deliver",
-    copy: "Standard turnaround is 2-3 weeks, with up to 2 rounds of revisions included.",
+    copy: "Once we agree on the brief, I make the work and deliver it in the agreed format.",
   },
 ];
 
@@ -87,7 +87,7 @@ export default function Services() {
 
                 {/* Includes */}
                 <div className="mb-6 ml-[60px]">
-                  <p className="label-text mb-3">Includes:</p>
+                  <p className="label-text mb-3">What to discuss</p>
                   <ul className="space-y-2">
                     {service.includes.map((item, j) => (
                       <li key={j} className="text-sm text-cream/60 flex items-center gap-2">
@@ -101,7 +101,7 @@ export default function Services() {
                 {/* Price & CTA */}
                 <div className="border-t border-red-900/20 pt-5 ml-[60px] flex items-end justify-between">
                   <div>
-                    <p className="text-[10px] uppercase tracking-widest text-cream/35 mb-1">Starting at</p>
+                    <p className="text-[10px] uppercase tracking-widest text-cream/35 mb-1">Pricing</p>
                     <p className="text-xl font-serif italic text-cream/90">{service.price}</p>
                   </div>
                   <Magnetic scale={1.05}>
@@ -111,7 +111,7 @@ export default function Services() {
                       }
                       className="btn-sheen bg-red-700 hover:bg-red-600 text-white px-5 py-2 text-xs uppercase tracking-wider flex items-center gap-2"
                     >
-                      {service.id === "custom-order" ? "Start a Brief" : "Book Now"}
+                      {service.id === "custom-order" ? "Start a Brief" : "Request a quote"}
                       <ArrowRight className="w-3 h-3" />
                     </Button>
                   </Magnetic>

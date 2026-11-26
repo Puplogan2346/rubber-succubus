@@ -110,7 +110,7 @@ export const upcomingEvents: EventItem[] = content.upcomingEvents;
 // ─── GALLERY ──────────────────────────────────────────────────────────────────
 // To show real work: drop an image into client/public/gallery/ and set `src`
 // on an entry (e.g. src: "/gallery/my-shot.webp") plus a short `alt`
-// description. Entries without `src` render as placeholder tiles. For video
+// description. Entries without `src` stay hidden. For video
 // items, `src` is a poster/thumbnail image and `href` links out to wherever
 // the clip is hosted.
 
@@ -142,7 +142,7 @@ export interface SocialLink {
   url: string;
   /** Emoji shown on the Connect page grid */
   emoji: string;
-  /** False renders the entry as a disabled "coming soon" tile */
+  /** False hides the entry from the public site */
   live: boolean;
   /** Lucide icon for entries surfaced in the nav/footer icon row */
   icon?: LucideIcon;
@@ -167,16 +167,15 @@ export const socialLinks: SocialLink[] = content.socialLinks.map((s) => ({
 }));
 
 /**
- * Connect-grid display order: live links first (visitors can act on them),
- * then coming-soon tiles; funnel priority breaks ties within each group.
+ * The Connect grid shows published links in priority order.
  */
-export const orderedSocialLinks: SocialLink[] = [...socialLinks].sort(
-  (a, b) => Number(b.live) - Number(a.live) || (a.priority ?? 99) - (b.priority ?? 99),
+export const orderedSocialLinks: SocialLink[] = socialLinks.filter((s) => s.live).sort(
+  (a, b) => (a.priority ?? 99) - (b.priority ?? 99),
 );
 
 /** Links shown as icons in the navigation bar and mobile menu. */
 export const primarySocials: SocialLink[] = [
-  ...socialLinks.filter((s) => s.primary),
+  ...socialLinks.filter((s) => s.live && s.primary),
   {
     name: "Email",
     handle: brand.email,

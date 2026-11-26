@@ -11,13 +11,15 @@ import StickyBookCTA from "@/components/StickyBookCTA";
 import Magnetic from "@/components/Magnetic";
 import TiltCard from "@/components/TiltCard";
 import WelcomeGift from "@/components/WelcomeGift";
-import { brand, testimonials } from "@/config/site";
+import { brand, orderedSocialLinks, testimonials } from "@/config/site";
 import { prefetchRoute } from "@/lib/routes";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function Home() {
   usePageMeta();
   const [, navigate] = useLocation();
+
+  const linktree = orderedSocialLinks.find((social) => social.name === "Linktree");
 
   const exploreItems = [
     { title: "Services", desc: "Photography, video, custom orders", icon: Camera, path: "/services" },
@@ -135,12 +137,15 @@ export default function Home() {
                 </Magnetic>
                 <Magnetic scale={1.05} className="w-full sm:w-auto">
                   <Button
-                    onClick={() => navigate("/connect")}
-                    onMouseEnter={() => prefetchRoute("/connect")}
+                    asChild
                     variant="outline"
                     className="border-cream/40 text-cream hover:bg-red-950/40 hover:border-cream/60 px-8 py-3 uppercase tracking-wider transition-all w-full sm:w-auto"
                   >
-                    Get Connected
+                    {linktree ? (
+                      <a href={linktree.url} target="_blank" rel="noopener noreferrer">My Linktree</a>
+                    ) : (
+                      <a href="/connect">Get connected</a>
+                    )}
                   </Button>
                 </Magnetic>
               </m.div>
@@ -205,7 +210,7 @@ export default function Home() {
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.5 }}
             >
-              <h2 className="text-3xl md:text-4xl font-serif italic mb-3">The Man Behind the Mask</h2>
+              <h2 className="text-3xl md:text-4xl font-serif italic mb-3">Behind the Mask</h2>
               <div className="garnet-rule max-w-[40px] mb-8" />
 
               <div className="space-y-5 text-cream/70 leading-relaxed text-base md:text-lg font-light">
@@ -292,7 +297,7 @@ export default function Home() {
               <h2 className="text-3xl md:text-4xl font-serif italic mb-3">Stay Updated</h2>
               <div className="garnet-rule max-w-[60px] mx-auto mb-6" />
               <p className="text-cream/60 mb-8 font-light">
-                Get notified when new content drops and exclusive announcements.
+                Find my social profiles or get in touch about a shoot.
               </p>
               <Magnetic className="inline-block">
                 <Button
@@ -300,7 +305,7 @@ export default function Home() {
                   onMouseEnter={() => prefetchRoute("/connect")}
                   className="btn-sheen bg-red-700 hover:bg-red-600 text-white px-8 py-3 uppercase tracking-wider font-semibold"
                 >
-                  Subscribe
+                  Connect
                 </Button>
               </Magnetic>
             </m.div>

@@ -5,8 +5,8 @@ Everything about this site lives in this Git repository. If you have this repo, 
 ## What this project is
 
 - A static React + Vite single-page site (no server, no database) for rubbersuccubus.com
-- Live at https://rubbbersuccubus.netlify.app — Netlify rebuilds it automatically on every push to `main`
-- All editable content lives in **one file**: `client/src/config/site.ts` (see README for the full guide)
+- Live at https://rubbersuccubus.com — Netlify rebuilds it automatically on every push to `main`
+- All editable content lives in **one file**: `client/src/config/site-content.json` (see README for the full guide)
 - A GitHub Pages deploy workflow also exists (`.github/workflows/deploy.yml`) as an alternative host
 
 ## Step 1 — Move the repo to your new GitHub account
@@ -38,7 +38,7 @@ git push -u origin --all
 The Netlify site is tied to the account that created it. After moving the repo:
 
 - **If you keep the same Netlify account**: Netlify → site → Site configuration → Build & deploy → Link repository → re-link to the repo's new location. Done.
-- **If you're also switching Netlify accounts**: on the new account, "Add new project" → "Import an existing project" → pick the repo. `netlify.toml` in the repo already contains the correct build command, publish directory, and SPA redirects — no settings needed. The site gets a new `*.netlify.app` name (pick `rubbersuccubus` — the old one had a typo anyway).
+- **If you're also switching Netlify accounts**: on the new account, "Add new project" → "Import an existing project" → pick the repo. `netlify.toml` in the repo already contains the correct build command, publish directory, and SPA redirects — no settings needed. The site gets a new `*.netlify.app` name.
 
 Alternative: skip Netlify entirely and use GitHub Pages — new repo → Settings → Pages → Source → "GitHub Actions". The workflow and CNAME file are already in the repo.
 
@@ -50,7 +50,7 @@ cd rubber-succubus
 pnpm install     # needs Node 20.19+ and pnpm (npm i -g pnpm)
 pnpm dev         # local dev server
 ```
-Content edits don't need any of that — edit `client/src/config/site.ts` in the GitHub web editor and the site redeploys itself.
+Content edits don't need any of that — edit `client/src/config/site-content.json` in the GitHub web editor and the site redeploys itself.
 
 To keep working with Claude Code on the new machine: install it (https://claude.com/claude-code), open the cloned folder, and point it at the README + this file for context. The repo is self-documenting.
 
@@ -62,4 +62,4 @@ To keep working with Claude Code on the new machine: install it (https://claude.
 
 ## What's still yours to do (unchanged)
 
-See the README "Launch status" checklist: custom domain DNS, real prices/photos/events in `site.ts`, and the optional Stripe / Formspree / Mailchimp / Google Calendar / analytics hookups.
+See the README "Launch status" checklist: approved portfolio media, any confirmed events or fixed prices, final legal notices, and optional integrations.

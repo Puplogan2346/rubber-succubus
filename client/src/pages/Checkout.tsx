@@ -23,7 +23,6 @@ export default function Checkout() {
   const [step, setStep] = useState<1 | 2>(1);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
   const serviceId = params?.serviceId || "custom-order";
@@ -61,19 +60,7 @@ export default function Checkout() {
       if (isStripeConfigured) {
         const url = new URL(stripeLink);
         if (form.email) url.searchParams.set("prefilled_email", form.email);
-        // Popup blockers return null from window.open — fall back to
-        // navigating this tab instead of falsely reporting success.
-        const opened = window.open(url.toString(), "_blank", "noopener,noreferrer");
-        if (!opened) {
-          window.location.href = url.toString();
-          return;
-        }
-
-        // Show success message
-        setSubmitSuccess(true);
-        setTimeout(() => {
-          setSubmitSuccess(false);
-        }, 3000);
+        window.location.assign(url.toString());
       } else {
         // Fallback to email
         const subject = encodeURIComponent(`Booking Inquiry: ${service.checkoutTitle}`);
@@ -83,7 +70,7 @@ export default function Checkout() {
         window.location.href = `mailto:${brand.email}?subject=${subject}&body=${body}`;
       }
     } catch (error) {
-      setSubmitError("Failed to process payment. Please try again.");
+      setSubmitError("Couldn’t open the next step. Please try again or contact me by email.");
       console.error("Payment error:", error);
     } finally {
       setIsSubmitting(false);
@@ -127,7 +114,7 @@ export default function Checkout() {
               }`}>
                 2
               </div>
-              Payment
+              {isStripeConfigured ? "Payment" : "Review"}
             </div>
           </m.div>
 
@@ -147,7 +134,7 @@ export default function Checkout() {
                 <p className="text-cream/45 text-xs mt-0.5">{service.checkoutDescription}</p>
               </div>
               <div className="text-right">
-                <p className="text-[10px] uppercase tracking-widest text-cream/35">Starting at</p>
+                <p className="text-[10px] uppercase tracking-widest text-cream/35">Pricing</p>
                 <p className="text-lg font-serif italic text-red-400">{service.checkoutPrice}</p>
               </div>
             </div>
@@ -249,7 +236,7 @@ export default function Checkout() {
                       type="submit"
                       className="w-full btn-sheen bg-red-700 hover:bg-red-600 text-white py-4 sm:py-3 px-6 uppercase tracking-wider font-semibold text-sm sm:text-xs"
                     >
-                      Continue to Payment
+                      {isStripeConfigured ? "Continue to payment" : "Review inquiry"}
                     </Button>
                   </m.div>
                 </form>
@@ -263,25 +250,12 @@ export default function Checkout() {
                 transition={{ duration: 0.3 }}
                 className="border border-red-900/25 bg-black/30 p-6 md:p-8 rounded-sm mb-6"
               >
-                <h3 className="font-serif italic text-xl mb-1">Confirm & Pay</h3>
+                <h3 className="font-serif italic text-xl mb-1">{isStripeConfigured ? "Confirm & pay" : "Review your inquiry"}</h3>
                 <p className="text-cream/40 text-xs mb-6">
                   {isStripeConfigured
                     ? "Review your details and complete payment securely through Stripe."
-                    : "Review your details. You'll be redirected to send a booking inquiry."}
+                    : "Open the draft in your email app, review it, and press send to request a quote."}
                 </p>
-
-                {/* Success Message */}
-                {submitSuccess && (
-                  <m.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="mb-4 p-3 bg-green-950/30 border border-green-900/40 rounded-sm flex items-center gap-2 text-xs text-green-300"
-                  >
-                    <Check className="w-4 h-4" />
-                    Payment initiated successfully!
-                  </m.div>
-                )}
 
                 {/* Error Message */}
                 {submitError && (
@@ -338,7 +312,7 @@ export default function Checkout() {
                     ) : (
                       <>
                         <ExternalLink className="w-4 h-4" />
-                        Send Booking Inquiry
+                        Open email draft
                       </>
                     )}
                   </Button>
@@ -363,7 +337,7 @@ export default function Checkout() {
             className="flex items-center justify-center gap-2 text-[11px] text-cream/30"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-red-900/70" />
-            <span>Secure payments powered by Stripe. Your data is never stored on this site.</span>
+            <span>{isStripeConfigured ? "Payment takes place on Stripe." : "Sending an inquiry does not reserve a session."}</span>
           </m.div>
         </div>
       </div>
