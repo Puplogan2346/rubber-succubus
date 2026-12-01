@@ -1,5 +1,5 @@
 [build]
-  command = "pnpm install --no-frozen-lockfile && pnpm run build"
+  command = "pnpm install --frozen-lockfile && pnpm run build"
   publish = "dist/public"
 
 # SPA fallback: serve index.html for all client-side routes.
@@ -14,12 +14,16 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# Privacy & hardening for every response. Referrer-Policy matters for an
-# adult site: visitors' browsers won't leak the page they came from when
-# they follow outbound links.
+# Privacy & security hardening for every response.
+# Referrer-Policy = no-referrer ensures outbound clicks never leak even the
+# site origin to external platforms or payment processors.
+# Note: if you replace Mailchimp with another newsletter provider domain, add
+# its origin to connect-src and form-action below.
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
-    Referrer-Policy = "strict-origin-when-cross-origin"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://plausible.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://formspree.io https://*.list-manage.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://plausible.io; frame-src https://calendar.google.com; form-action 'self' https://formspree.io https://*.list-manage.com; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"

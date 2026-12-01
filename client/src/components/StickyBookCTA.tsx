@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "wouter";
+import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 import { AnimatePresence, m } from "framer-motion";
+import { prefetchRoute } from "@/lib/routes";
 
 /**
  * Mobile-only booking bar that slides in after the visitor scrolls past the
@@ -9,7 +10,6 @@ import { AnimatePresence, m } from "framer-motion";
  * have their own CTAs.
  */
 export default function StickyBookCTA() {
-  const [, navigate] = useLocation();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -27,16 +27,18 @@ export default function StickyBookCTA() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-black/90 backdrop-blur-md border-t border-red-900/30"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-30 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-black/90 backdrop-blur-md border-t border-red-900/30"
         >
-          <button
-            onClick={() => navigate("/services")}
+          <Link
+            href="/services"
             data-haptic="medium"
-            className="w-full btn-sheen bg-red-700 hover:bg-red-600 text-white py-3 rounded-sm uppercase tracking-wider font-semibold text-sm flex items-center justify-center gap-2"
+            onMouseEnter={() => prefetchRoute("/services")}
+            onFocus={() => prefetchRoute("/services")}
+            className="w-full min-h-11 btn-sheen bg-red-700 hover:bg-red-600 text-white py-3 px-4 rounded-sm uppercase tracking-wider font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
           >
             See services
-            <ArrowRight className="w-4 h-4" />
-          </button>
+            <ArrowRight aria-hidden="true" className="w-4 h-4" />
+          </Link>
         </m.div>
       )}
     </AnimatePresence>

@@ -1,12 +1,13 @@
 import { lazy, Suspense } from "react";
 import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
-import { Route, Switch } from "wouter";
+import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import AgeGate from "./components/AgeGate";
 import Analytics from "./components/Analytics";
 import CursorGlow from "./components/CursorGlow";
 import ScrollToTop from "./components/ScrollToTop";
+import { isAgeGateExempt, normalizePathname } from "./lib/routes";
 
 const Home = lazy(() => import("./pages/Home"));
 const Services = lazy(() => import("./pages/Services"));
@@ -27,10 +28,10 @@ function RouteFallback() {
   return <div className="min-h-screen bg-black" aria-busy="true" />;
 }
 
-function Router() {
+function Router({ location }: { location: string }) {
   return (
     <Suspense fallback={<RouteFallback />}>
-      <Switch>
+      <Switch location={normalizePathname(location)}>
         <Route path={"/"} component={Home} />
         <Route path={"/services"} component={Services} />
         <Route path={"/gallery"} component={Gallery} />
@@ -51,6 +52,21 @@ function Router() {
   );
 }
 
+function AppContent() {
+  const [location] = useLocation();
+  const bypassAgeGate = isAgeGateExempt(location);
+
+  return (
+    <>
+      <ScrollToTop />
+      <CursorGlow />
+      <AgeGate bypass={bypassAgeGate} afterVerified={<Analytics />}>
+        <Router location={location} />
+      </AgeGate>
+    </>
+  );
+}
+
 function App() {
   return (
     <ErrorBoundary>
@@ -59,12 +75,7 @@ function App() {
       >
         <LazyMotion features={domAnimation} strict>
           <MotionConfig reducedMotion="user">
-            <ScrollToTop />
-            <Analytics />
-            <CursorGlow />
-            <AgeGate>
-              <Router />
-            </AgeGate>
+            <AppContent />
           </MotionConfig>
         </LazyMotion>
       </ThemeProvider>

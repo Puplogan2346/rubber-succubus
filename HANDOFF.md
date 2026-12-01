@@ -7,7 +7,7 @@ Everything about this site lives in this Git repository. If you have this repo, 
 - A static React + Vite single-page site (no server, no database) for rubbersuccubus.com
 - Live at https://rubbersuccubus.com — Netlify rebuilds it automatically on every push to `main`
 - All editable content lives in **one file**: `client/src/config/site-content.json` (see README for the full guide)
-- A GitHub Pages deploy workflow also exists (`.github/workflows/deploy.yml`) as an alternative host
+- `.github/workflows/ci.yml` runs typecheck, unit tests, and build automatically on pushes to `main` and pull requests; `.github/workflows/deploy.yml` is manual-only (`workflow_dispatch`) as a GitHub Pages fallback so `main` stays green while Netlify serves production
 
 ## Step 1 — Move the repo to your new GitHub account
 
@@ -40,15 +40,16 @@ The Netlify site is tied to the account that created it. After moving the repo:
 - **If you keep the same Netlify account**: Netlify → site → Site configuration → Build & deploy → Link repository → re-link to the repo's new location. Done.
 - **If you're also switching Netlify accounts**: on the new account, "Add new project" → "Import an existing project" → pick the repo. `netlify.toml` in the repo already contains the correct build command, publish directory, and SPA redirects — no settings needed. The site gets a new `*.netlify.app` name.
 
-Alternative: skip Netlify entirely and use GitHub Pages — new repo → Settings → Pages → Source → "GitHub Actions". The workflow and CNAME file are already in the repo.
+Alternative: skip Netlify entirely and use GitHub Pages — new repo → Settings → Pages → Source → "GitHub Actions", then trigger `Deploy to GitHub Pages` manually in the Actions tab (or re-add the `push` trigger in `.github/workflows/deploy.yml`). The workflow and CNAME file are already in the repo.
 
 ## Step 3 — Continue development on the new laptop
 
 ```bash
 git clone https://github.com/NEW_ACCOUNT/rubber-succubus.git
 cd rubber-succubus
-pnpm install     # needs Node 20.19+ and pnpm (npm i -g pnpm)
+pnpm install     # needs Node 22+ (or 20.19+) and pnpm 10 (npm i -g pnpm)
 pnpm dev         # local dev server
+pnpm verify      # typecheck + unit tests + production build
 ```
 Content edits don't need any of that — edit `client/src/config/site-content.json` in the GitHub web editor and the site redeploys itself.
 
@@ -56,10 +57,10 @@ To keep working with Claude Code on the new machine: install it (https://claude.
 
 ## What's already done (state as of this handoff)
 
-- Full structural overhaul: age gate on every route, central content config, code-split routes, SEO/OG tags + share card, accessibility pass, working Netlify + GitHub Pages deploy configs
+- Full structural overhaul: age gate across content routes (with `/privacy`, `/terms`, and `/2257` directly accessible for compliance review and GA4 loading only after 18+ confirmation), central content config, code-split routes, SEO/OG tags + share card, accessibility pass, working Netlify + manual GitHub Pages deploy configs
 - Engagement features: custom-order wizard (`/custom-order`), commissions status chip, How-It-Works timeline, announcement/countdown banner, testimonials, gallery with real-image pipeline + lightbox, "The Vault" teaser, themed days, marquee ticker, mobile book bar
 - Everything content-gated is OFF until you fill it in — see the README's config table
 
 ## What's still yours to do (unchanged)
 
-See the README "Launch status" checklist: approved portfolio media, any confirmed events or fixed prices, final legal notices, and optional integrations.
+See the README "Launch status" checklist: approved portfolio media (strip EXIF/GPS metadata before adding photos to `client/public/gallery/`), any confirmed events or fixed prices, final legal notices, and optional integrations using adult-friendly payment and email providers instead of Stripe or Mailchimp.

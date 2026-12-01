@@ -1,5 +1,6 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { subscribePointerMotion } from "@/lib/pointerMotion";
 
 interface TiltCardProps extends React.HTMLAttributes<HTMLElement> {
   /** Render as a div (default) or an interactive element */
@@ -23,22 +24,45 @@ export default function TiltCard({
   maxTilt = 5,
   className,
   children,
+  onMouseMove: userOnMouseMove,
+  onMouseLeave: userOnMouseLeave,
   ...rest
 }: TiltCardProps) {
   const ref = useRef<HTMLElement | null>(null);
   const raf = useRef(0);
+  const enabledRef = useRef(false);
 
-  const interactive = () =>
-    window.matchMedia("(hover: hover)").matches &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useEffect(() => {
+    const unsubscribe = subscribePointerMotion((enabled) => {
+      enabledRef.current = enabled;
+      if (!enabled) {
+        if (raf.current) {
+          cancelAnimationFrame(raf.current);
+          raf.current = 0;
+        }
+        if (ref.current) ref.current.style.transform = "";
+      }
+    });
 
-  const onMouseMove = (e: React.MouseEvent) => {
+    return () => {
+      unsubscribe();
+      if (raf.current) {
+        cancelAnimationFrame(raf.current);
+        raf.current = 0;
+      }
+    };
+  }, []);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    userOnMouseMove?.(e);
     const el = ref.current;
-    if (!el || !interactive()) return;
+    if (!el || !enabledRef.current) return;
     const { clientX, clientY } = e;
-    cancelAnimationFrame(raf.current);
+    if (raf.current) cancelAnimationFrame(raf.current);
     raf.current = requestAnimationFrame(() => {
+      raf.current = 0;
       const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
       const px = (clientX - rect.left) / rect.width;
       const py = (clientY - rect.top) / rect.height;
       el.style.transform = `perspective(800px) rotateX(${((0.5 - py) * maxTilt).toFixed(2)}deg) rotateY(${((px - 0.5) * maxTilt).toFixed(2)}deg)`;
@@ -47,8 +71,12 @@ export default function TiltCard({
     });
   };
 
-  const onMouseLeave = () => {
-    cancelAnimationFrame(raf.current);
+  const handleMouseLeave = (e: React.MouseEvent<HTMLElement>) => {
+    userOnMouseLeave?.(e);
+    if (raf.current) {
+      cancelAnimationFrame(raf.current);
+      raf.current = 0;
+    }
     const el = ref.current;
     if (el) el.style.transform = "";
   };
@@ -57,10 +85,10 @@ export default function TiltCard({
   return (
     <Comp
       ref={ref}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
-      className={cn("tilt-card tilt-shine relative", className)}
       {...rest}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={cn("tilt-card tilt-shine relative", className)}
     >
       {children}
     </Comp>

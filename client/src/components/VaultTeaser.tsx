@@ -1,6 +1,7 @@
 import { m } from "framer-motion";
 import { Lock, ExternalLink } from "lucide-react";
 import { vault } from "@/config/site";
+import { isSafeHttpUrl } from "@/config/contentSchema";
 
 const TEASER_TILES = [
   "from-red-950/60 via-red-900/20 to-black",
@@ -14,7 +15,8 @@ const TEASER_TILES = [
  * paid platform. Hidden until `vault.url` is set in site.ts.
  */
 export default function VaultTeaser() {
-  if (!vault.url) return null;
+  const vaultUrl = vault.url.trim();
+  if (!vaultUrl || !isSafeHttpUrl(vaultUrl)) return null;
 
   return (
     <section className="py-20 px-6 border-t border-red-900/15">
@@ -22,24 +24,24 @@ export default function VaultTeaser() {
         <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.5 }}
           className="text-center"
         >
           <h2 className="text-3xl md:text-4xl font-serif italic mb-4">The Vault</h2>
-          <div className="garnet-rule max-w-[60px] mx-auto mb-6" />
+          <div aria-hidden="true" className="garnet-rule max-w-[60px] mx-auto mb-6" />
           <p className="text-cream/60 mb-12 font-light max-w-md mx-auto">
             The shiniest work doesn't live here. It's waiting behind the door.
           </p>
         </m.div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+        <div aria-hidden="true" className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
           {TEASER_TILES.map((gradient, i) => (
             <m.div
               key={i}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
+              viewport={{ once: true, amount: "some" }}
               transition={{ delay: i * 0.08, duration: 0.4 }}
               className="aspect-[3/4] relative border border-red-900/30 rounded-sm overflow-hidden"
             >
@@ -55,22 +57,20 @@ export default function VaultTeaser() {
         <m.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.5 }}
           className="text-center"
         >
-          <m.a
-            href={vault.url}
+          <a
+            href={vaultUrl}
             target="_blank"
             rel="noopener noreferrer"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            className="inline-flex items-center gap-2 btn-sheen bg-red-700 hover:bg-red-600 text-white px-8 py-3 uppercase tracking-wider font-semibold transition-all rounded-sm"
+            className="inline-flex min-h-11 items-center justify-center gap-2 btn-sheen bg-red-700 hover:bg-red-600 text-white px-8 py-3 uppercase tracking-wider font-semibold transition-colors motion-safe:transition-[transform,background-color] motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] rounded-sm"
           >
-            <Lock className="w-4 h-4" />
+            <Lock aria-hidden="true" className="w-4 h-4" />
             {vault.label}
-            <ExternalLink className="w-3.5 h-3.5" />
-          </m.a>
+            <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" />
+          </a>
         </m.div>
       </div>
     </section>
