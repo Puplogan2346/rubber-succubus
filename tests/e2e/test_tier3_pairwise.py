@@ -204,7 +204,7 @@ class TestTier3PairwiseCombinations(unittest.TestCase):
                 {
                     "galleryItems": many_photos,
                     "announcement": {
-                        "message": "San Francisco studio slots now open for winter rubber shoots",
+                        "message": "Studio slots now open for winter rubber shoots",
                         "linkText": "View services",
                         "linkHref": "/services",
                     },

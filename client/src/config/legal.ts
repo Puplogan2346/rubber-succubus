@@ -124,7 +124,7 @@ export const legalDocs: Record<"privacy" | "terms" | "compliance", LegalDoc> = {
       {
         heading: "Governing law",
         body: [
-          "These terms are governed by the laws of the State of [STATE — likely California], without regard to conflict-of-law rules. [REVIEW with a lawyer.]",
+          "These terms are governed by the laws of the State of [STATE], without regard to conflict-of-law rules. [REVIEW with a lawyer.]",
         ],
       },
       {

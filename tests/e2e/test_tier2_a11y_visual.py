@@ -158,7 +158,7 @@ class TestTier2ReducedMotion(unittest.TestCase):
                             "title": "Reduced Motion Event",
                             "date": "Nov 15, 2026",
                             "time": "8 PM",
-                            "location": "San Francisco, CA",
+                            "location": "Private Studio",
                             "description": "Checking reduced-motion hover.",
                             "link": "https://example.com/rm-event",
                             "live": True,
@@ -510,12 +510,12 @@ class TestTier2MobileTouchAndInputs(unittest.TestCase):
                 {
                     "upcomingEvents": [
                         {
-                            "title": "SF Fetish Ball",
+                            "title": "Obsidian Fetish Ball",
                             "date": "Oct 10, 2026",
                             "time": "9 PM",
-                            "location": "San Francisco, CA",
+                            "location": "Private Studio",
                             "description": "Heavy rubber showcase.",
-                            "link": "https://example.com/sf-ball",
+                            "link": "https://example.com/fetish-ball",
                             "live": True,
                         }
                     ]

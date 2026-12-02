@@ -251,7 +251,7 @@ class TestTier2ServicesBoundary(unittest.TestCase):
     def test_02_services_waitlist_long_note_no_mobile_overflow(self) -> None:
         rt = get_runtime()
         long_note = (
-            "Currently booking November and December custom latex shoots in San Francisco; "
+            "Currently booking November and December custom latex shoots in studio; "
             "all waitlist briefs receive quotes within 48 hours."
         )
         with rt.new_context(viewport={"width": 360, "height": 800}) as s:
@@ -671,7 +671,7 @@ class TestTier2EventsBoundary(unittest.TestCase):
                             "title": "Unsafe Script Event",
                             "date": "Nov 1, 2026",
                             "time": "8 PM",
-                            "location": "SF",
+                            "location": "Studio",
                             "description": "Unsafe link test",
                             "link": "javascript:alert(1)",
                             "live": True,
@@ -680,7 +680,7 @@ class TestTier2EventsBoundary(unittest.TestCase):
                             "title": "Hash Link Event",
                             "date": "Nov 2, 2026",
                             "time": "8 PM",
-                            "location": "SF",
+                            "location": "Studio",
                             "description": "Hash link test",
                             "link": "#",
                             "live": True,
@@ -689,7 +689,7 @@ class TestTier2EventsBoundary(unittest.TestCase):
                             "title": "Empty Link Event",
                             "date": "Nov 3, 2026",
                             "time": "8 PM",
-                            "location": "SF",
+                            "location": "Studio",
                             "description": "Empty link test",
                             "link": "",
                             "live": True,
@@ -698,7 +698,7 @@ class TestTier2EventsBoundary(unittest.TestCase):
                             "title": "Valid HTTPS Event",
                             "date": "Nov 4, 2026",
                             "time": "8 PM",
-                            "location": "SF",
+                            "location": "Studio",
                             "description": "Safe link test",
                             "link": "https://example.com/valid-event",
                             "live": True,
@@ -747,7 +747,7 @@ class TestTier2EventsBoundary(unittest.TestCase):
                             "title": "Hidden Only Event",
                             "date": "TBD",
                             "time": "TBD",
-                            "location": "SF",
+                            "location": "Studio",
                             "description": "Unpublished",
                             "link": "#",
                             "live": False,
@@ -772,7 +772,7 @@ class TestTier2EventsBoundary(unittest.TestCase):
                             "title": "Internal Inquiry Event",
                             "date": "Dec 1, 2026",
                             "time": "7 PM",
-                            "location": "San Francisco, CA",
+                            "location": "Private Studio",
                             "description": "Book through Connect.",
                             "link": "/connect",
                             "live": True,
@@ -781,7 +781,7 @@ class TestTier2EventsBoundary(unittest.TestCase):
                             "title": "Protocol Relative Event",
                             "date": "Dec 2, 2026",
                             "time": "7 PM",
-                            "location": "San Francisco, CA",
+                            "location": "Private Studio",
                             "description": "Unsafe protocol-relative.",
                             "link": "//evil.example/phish",
                             "live": True,
@@ -869,7 +869,7 @@ class TestTier2ConnectBoundary(unittest.TestCase):
             s.page.locator("#contact-name").fill("Theo Latex")
             s.page.locator("#contact-email").fill("  theo@example.com  ")
             s.page.locator("#contact-subject").fill("Shoot dates")
-            s.page.locator("#contact-message").fill("Checking availability for a San Francisco rubber shoot.")
+            s.page.locator("#contact-message").fill("Checking availability for a custom rubber shoot.")
             s.page.get_by_role("button", name=re.compile(r"Send message", re.I)).click()
 
             expect(s.page.get_by_text(re.compile(r"Message sent", re.I))).to_be_visible()

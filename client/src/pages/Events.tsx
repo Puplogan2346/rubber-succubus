@@ -127,10 +127,12 @@ export default function Events() {
                             <Clock aria-hidden="true" className="w-3 h-3 text-red-400/70" />
                             <span>{event.time}</span>
                           </div>
-                          <div className="flex items-center gap-1.5">
-                            <MapPin aria-hidden="true" className="w-3 h-3 text-red-400/70" />
-                            <span>{event.location}</span>
-                          </div>
+                          {event.location.trim() && (
+                            <div className="flex items-center gap-1.5">
+                              <MapPin aria-hidden="true" className="w-3 h-3 text-red-400/70" />
+                              <span>{event.location}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
 

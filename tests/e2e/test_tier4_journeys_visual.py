@@ -341,13 +341,13 @@ class TestTier4JourneysAndVisualChecks(unittest.TestCase):
         rt = get_runtime()
         populated_overrides = {
             "announcement": {
-                "message": "Winter SF rubber shoots open — limited waitlist slots",
+                "message": "Winter rubber shoots open — limited waitlist slots",
                 "linkText": "Book now",
                 "linkHref": "/services",
             },
             "commissions": {
                 "status": "waitlist",
-                "note": "Next open dates start December 10 in San Francisco.",
+                "note": "Next open dates start December 10.",
             },
             "galleryItems": [
                 {"id": 1, "type": "photo", "aspect": "aspect-[3/4]", "src": "/bg.webp", "alt": "Black latex suit"},
@@ -363,12 +363,12 @@ class TestTier4JourneysAndVisualChecks(unittest.TestCase):
             ],
             "upcomingEvents": [
                 {
-                    "title": "San Francisco Rubber Social",
+                    "title": "Obsidian Rubber Social",
                     "date": "Nov 22, 2026",
                     "time": "8:00 PM",
-                    "location": "SoMa, San Francisco",
+                    "location": "Private Studio",
                     "description": "Heavy rubber & latex fetish community mixer.",
-                    "link": "https://example.com/sf-rubber-social",
+                    "link": "https://example.com/rubber-social",
                     "live": True,
                 }
             ],

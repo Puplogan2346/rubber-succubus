@@ -126,7 +126,7 @@ class TestTier2AdminCMSEdgeCases(unittest.TestCase):
             expand_admin_section(s.page, re.compile(r"^Brand", re.I))
             loc_input = s.page.locator("main").get_by_label(re.compile(r"^Location$", re.I)).first
             expect(loc_input).to_be_visible()
-            loc_input.fill("San Francisco — Edit 1")
+            loc_input.fill("Studio Edit 1")
             save_btn.click()
             expect(s.page.get_by_text(ADMIN_SAVED_RE).first).to_be_visible()
             self.assertEqual(len(gh.put_requests), 1)
@@ -138,7 +138,7 @@ class TestTier2AdminCMSEdgeCases(unittest.TestCase):
                 continue_btn.first.click()
             expect(save_btn).to_be_visible()
             expect(save_btn).to_be_enabled()
-            loc_input.fill("San Francisco — Edit 2")
+            loc_input.fill("Studio Edit 2")
             save_btn.click()
             # Wait until 2nd PUT finishes
             for _ in range(40):
@@ -148,7 +148,7 @@ class TestTier2AdminCMSEdgeCases(unittest.TestCase):
 
             self.assertEqual(len(gh.put_requests), 2, "Second save without reload failed to fire PUT #2")
             self.assertEqual(gh.put_requests[1]["sha"], "sha-2")
-            self.assertEqual(gh.put_requests[1]["decoded_content"]["brand"]["location"], "San Francisco — Edit 2")
+            self.assertEqual(gh.put_requests[1]["decoded_content"]["brand"]["location"], "Studio Edit 2")
             s.assert_no_runtime_errors()
 
     def test_03_admin_raw_json_to_content_tab_preserves_unsaved_edits(self) -> None:
@@ -287,7 +287,7 @@ class TestTier2AdminCMSEdgeCases(unittest.TestCase):
             comm_card = comm_btn.locator("xpath=ancestor::div[1]")
             note_field = comm_card.locator("input, textarea").first
             expect(note_field).to_be_visible()
-            note_field.fill("Slots reopen Dec 1 after Folsom studio wrap.")
+            note_field.fill("Slots reopen Dec 1 after studio wrap.")
 
             # Edit welcomeGift url, label, blurb
             gift_btn = expand_admin_section(s.page, re.compile(r"Welcome\s*gift", re.I))
@@ -316,7 +316,7 @@ class TestTier2AdminCMSEdgeCases(unittest.TestCase):
             expect(s.page.get_by_text(ADMIN_SAVED_RE).first).to_be_visible()
             self.assertEqual(len(gh.put_requests), 1)
             decoded = gh.put_requests[0]["decoded_content"]
-            self.assertEqual(decoded["commissions"].get("note"), "Slots reopen Dec 1 after Folsom studio wrap.")
+            self.assertEqual(decoded["commissions"].get("note"), "Slots reopen Dec 1 after studio wrap.")
             self.assertEqual(decoded["welcomeGift"].get("url"), "https://example.com/rubber-gift-2026")
             self.assertEqual(decoded["welcomeGift"].get("label"), "Rubber Teaser Pack")
             self.assertEqual(decoded["welcomeGift"].get("blurb"), "Exclusive mirror-shine latex preview.")

@@ -22,7 +22,7 @@ describe("site config helpers", () => {
         name: "Rubber Succubus",
         handle: "@Rubber_Succubus",
         email: "  owner@example.com  ",
-        location: "San Francisco",
+        location: "",
         url: "  https://rubbersuccubus.com/  ",
         tagline: "Obsidian silk",
         description: "Latex visuals",

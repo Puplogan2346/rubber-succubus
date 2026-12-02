@@ -20,7 +20,7 @@ export const DEFAULT_HOME_COPY = {
   heroTagline: "Just a ginger with an eye for a good nut.",
   aboutHeading: "Behind the Mask",
   aboutBody: [
-    "I'm based in San Francisco, and I shoot rubber and latex photos and video.",
+    "I shoot custom rubber and latex photos and video.",
     "Have a look in mind or want to shoot together? Send me your idea.",
   ],
 } as const;

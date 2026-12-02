@@ -128,7 +128,7 @@ class TestTier1AdminCMS(unittest.TestCase):
             expand_admin_section(s.page, re.compile(r"^Brand", re.I))
             loc_input = s.page.locator("main").get_by_label(re.compile(r"^Location$", re.I)).first
             expect(loc_input).to_be_visible()
-            loc_input.fill("San Francisco — SoMa")
+            loc_input.fill("Studio West")
 
             # Save & publish
             s.page.get_by_role("button", name=re.compile(r"Save\s*&\s*publish", re.I)).click()
@@ -142,7 +142,7 @@ class TestTier1AdminCMS(unittest.TestCase):
             self.assertIsNotNone(decoded)
             assert decoded is not None
             self.assertEqual(decoded["commissions"]["status"], "waitlist")
-            self.assertEqual(decoded["brand"]["location"], "San Francisco — SoMa")
+            self.assertEqual(decoded["brand"]["location"], "Studio West")
             # Ensure UTF-8 emoji in existing services survived round-trip encoding.
             self.assertEqual(decoded["services"][0]["emoji"], "📸")
             s.assert_no_runtime_errors()
@@ -164,13 +164,13 @@ class TestTier1AdminCMS(unittest.TestCase):
             current_json = json.loads(textarea.input_value())
             self.assertEqual(current_json["brand"]["name"], "Rubber Succubus")
 
-            current_json["brand"]["location"] = "Los Angeles"
+            current_json["brand"]["location"] = "Studio North"
             textarea.fill(json.dumps(current_json, ensure_ascii=False, indent=2))
             s.page.get_by_role("button", name=re.compile(r"Save\s*&\s*publish", re.I)).click()
 
             expect(s.page.get_by_text(ADMIN_SAVED_RE).first).to_be_visible()
             self.assertEqual(len(gh.put_requests), 1)
-            self.assertEqual(gh.put_requests[0]["decoded_content"]["brand"]["location"], "Los Angeles")
+            self.assertEqual(gh.put_requests[0]["decoded_content"]["brand"]["location"], "Studio North")
             s.assert_no_runtime_errors()
 
     def test_06_admin_sign_out_clears_pat_and_returns_to_setup(self) -> None:

@@ -42,7 +42,7 @@ POPULATED_GALLERY_FIXTURE = [
         "aspect": "aspect-square",
         "src": "/og.png",
         "alt": "Garnet latex editorial",
-        "caption": "San Francisco latex editorial",
+        "caption": "Obsidian latex editorial",
     },
     {
         "id": 3,
@@ -113,7 +113,7 @@ class TestTier1GalleryAndLightbox(unittest.TestCase):
 
             dialog.get_by_role("button", name=re.compile(r"Next photo", re.I)).click()
             expect(dialog.get_by_text("2 / 2")).to_be_visible()
-            expect(dialog.get_by_text("San Francisco latex editorial")).to_be_visible()
+            expect(dialog.get_by_text("Obsidian latex editorial")).to_be_visible()
 
             dialog.get_by_role("button", name=re.compile(r"Previous photo", re.I)).click()
             expect(dialog.get_by_text("1 / 2")).to_be_visible()
@@ -274,12 +274,12 @@ class TestTier1EventsPage(unittest.TestCase):
                 {
                     "upcomingEvents": [
                         {
-                            "title": "SF Heavy Rubber Night",
+                            "title": "Heavy Rubber Night",
                             "date": "Nov 14, 2026",
                             "time": "9:00 PM",
-                            "location": "SoMa, San Francisco",
+                            "location": "Main Studio",
                             "description": "Latex & shine meetup.",
-                            "link": "https://example.com/sf-rubber",
+                            "link": "https://example.com/rubber-night",
                             "live": True,
                         },
                         {
@@ -295,10 +295,10 @@ class TestTier1EventsPage(unittest.TestCase):
                 },
             )
             goto_route(s.page, rt.dev_url, "/events")
-            expect(s.page.get_by_text("SF Heavy Rubber Night")).to_be_visible()
-            expect(s.page.get_by_text("SoMa, San Francisco")).to_be_visible()
+            expect(s.page.get_by_text("Heavy Rubber Night")).to_be_visible()
+            expect(s.page.get_by_text("Main Studio")).to_be_visible()
             expect(s.page.get_by_role("link", name=re.compile(r"Details", re.I))).to_have_attribute(
-                "href", "https://example.com/sf-rubber"
+                "href", "https://example.com/rubber-night"
             )
             expect(s.page.get_by_text("Hidden Draft Appearance")).to_have_count(0)
             s.assert_no_runtime_errors()
@@ -343,10 +343,10 @@ class TestTier1EventsPage(unittest.TestCase):
                 {
                     "upcomingEvents": [
                         {
-                            "title": "Dore Alley Rubber Social",
+                            "title": "Rubber Social",
                             "date": "Jul 26, 2026",
                             "time": "2:00 PM",
-                            "location": "San Francisco, CA",
+                            "location": "Private Studio",
                             "description": "Rubber showcase and photo walk.",
                             "link": "https://example.com/dore",
                             "live": True,
@@ -407,7 +407,7 @@ class TestTier1ConnectHubAndForms(unittest.TestCase):
             s.page.locator("#contact-name").fill("Riley Gloss")
             s.page.locator("#contact-email").fill("riley@example.com")
             s.page.locator("#contact-subject").fill("Collab inquiry")
-            s.page.locator("#contact-message").fill("Would love to collaborate on a heavy rubber shoot in SF.")
+            s.page.locator("#contact-message").fill("Would love to collaborate on a heavy rubber shoot in studio.")
             s.page.get_by_role("button", name=re.compile(r"Open email draft", re.I)).click()
 
             copy_btn = find_copy_button(s.page)

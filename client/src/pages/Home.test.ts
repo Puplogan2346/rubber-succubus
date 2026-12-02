@@ -38,11 +38,11 @@ describe("Home helpers and site-content funnel parity", () => {
     it("supports partial and full trimmed overrides", () => {
       expect(
         resolveHomeCopy({
-          heroSubtitle: "  San Francisco Rubber  ",
+          heroSubtitle: "  Heavy Rubber Studio  ",
           aboutBody: ["  First paragraph  ", "   ", "Second paragraph"],
         })
       ).toEqual({
-        heroSubtitle: "San Francisco Rubber",
+        heroSubtitle: "Heavy Rubber Studio",
         heroTagline: DEFAULT_HOME_COPY.heroTagline,
         aboutHeading: DEFAULT_HOME_COPY.aboutHeading,
         aboutBody: ["First paragraph", "Second paragraph"],

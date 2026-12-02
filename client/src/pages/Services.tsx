@@ -143,7 +143,7 @@ export default function Services() {
                   </li>
                   <li className="flex items-baseline gap-2.5">
                     <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-red-400" />
-                    <span>San Francisco fetish shoots &amp; verified 18+ gay rubber creator collabs</span>
+                    <span>Custom fetish shoots &amp; verified 18+ gay rubber creator collabs</span>
                   </li>
                 </ul>
               </div>

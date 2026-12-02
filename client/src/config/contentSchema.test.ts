@@ -200,7 +200,7 @@ describe("contentSchema", () => {
     it("validates optional home section", () => {
       const valid = cloneValid();
       valid.home = {
-        heroSubtitle: "San Francisco",
+        heroSubtitle: "Heavy Latex",
         heroTagline: "Custom latex visuals",
         aboutHeading: "About",
         aboutBody: ["First paragraph", "Second paragraph"],

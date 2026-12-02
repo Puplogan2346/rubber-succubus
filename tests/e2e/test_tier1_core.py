@@ -310,7 +310,7 @@ class TestTier1HomePage(unittest.TestCase):
                     "testimonials": [
                         {
                             "quote": "Incredible gloss and studio direction.",
-                            "attribution": "Latex Client — SF Shoot",
+                            "attribution": "Latex Client — Custom Shoot",
                         }
                     ],
                 },
@@ -324,7 +324,7 @@ class TestTier1HomePage(unittest.TestCase):
             kind_words = s.page.get_by_text("Incredible gloss and studio direction.")
             kind_words.scroll_into_view_if_needed()
             expect(kind_words).to_be_visible()
-            expect(s.page.get_by_text(re.compile(r"Latex Client — SF Shoot", re.I))).to_be_visible()
+            expect(s.page.get_by_text(re.compile(r"Latex Client — Custom Shoot", re.I))).to_be_visible()
 
             vault_link = s.page.get_by_role("link", name=re.compile(r"Enter the Vault", re.I))
             vault_link.scroll_into_view_if_needed()
@@ -371,24 +371,24 @@ class TestTier1HomePage(unittest.TestCase):
                 s.page,
                 {
                     "home": {
-                        "heroSubtitle": "San Francisco Heavy Rubber",
+                        "heroSubtitle": "Obsidian Heavy Rubber",
                         "heroTagline": "Bespoke gloss photography and hooded latex cinema.",
                         "aboutHeading": "Inside the Heavy Rubber Studio",
                         "aboutBody": [
-                            "Shooting custom gay rubber editorials in SoMa.",
+                            "Shooting custom gay rubber editorials in studio.",
                             "Discreet studio bookings and custom video briefs welcome.",
                         ],
                     }
                 },
             )
             goto_route(s.page, rt.dev_url, "/")
-            expect(s.page.get_by_text("San Francisco Heavy Rubber")).to_be_visible()
+            expect(s.page.get_by_text("Obsidian Heavy Rubber")).to_be_visible()
             expect(s.page.get_by_text("Bespoke gloss photography and hooded latex cinema.")).to_be_visible()
 
             about_h = s.page.get_by_role("heading", name=re.compile(r"Inside the Heavy Rubber Studio", re.I))
             about_h.scroll_into_view_if_needed()
             expect(about_h).to_be_visible()
-            expect(s.page.get_by_text("Shooting custom gay rubber editorials in SoMa.")).to_be_visible()
+            expect(s.page.get_by_text("Shooting custom gay rubber editorials in studio.")).to_be_visible()
             expect(s.page.get_by_text("Discreet studio bookings and custom video briefs welcome.")).to_be_visible()
             s.assert_no_runtime_errors()
 

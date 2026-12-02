@@ -3,10 +3,10 @@
     "name": "Rubber Succubus",
     "handle": "@Rubber_Succubus",
     "email": "rubbersuccubusbiz@gmail.com",
-    "location": "San Francisco",
+    "location": "",
     "url": "https://rubbersuccubus.com",
-    "tagline": "Rubber and latex photos and video. Based in San Francisco.",
-    "description": "Rubber Succubus. Custom rubber and latex photos and video in San Francisco. 18+ only.",
+    "tagline": "Custom rubber and latex photos and video.",
+    "description": "Rubber Succubus. Custom rubber and latex photos and video. 18+ only.",
     "twitterUrl": "https://x.com/rubber_succubus",
     "responseTime": "I usually reply within 48 hours"
   },
@@ -18,7 +18,7 @@
     "heroTagline": "Just a ginger with an eye for a good nut.",
     "aboutHeading": "Behind the Mask",
     "aboutBody": [
-      "I'm based in San Francisco, and I shoot rubber and latex photos and video.",
+      "I shoot custom rubber and latex photos and video.",
       "Have a look in mind or want to shoot together? Send me your idea."
     ]
   },
@@ -29,7 +29,7 @@
       "title": "Photography",
       "audience": "For Fans & Creators",
       "checkoutTitle": "Photography Session",
-      "description": "Custom rubber and latex photo sets — solo fetish sets, gear showcases, or SF studio shoots planned from outfit to finish.",
+      "description": "Custom rubber and latex photo sets — solo fetish sets, gear showcases, or studio shoots planned from outfit to finish.",
       "checkoutDescription": "A custom rubber or latex photo shoot",
       "price": "Quote on request",
       "checkoutPrice": "Quote on request",
@@ -132,29 +132,29 @@
   ],
   "upcomingEvents": [
     {
-      "title": "Dore Alley (Up Your Alley)",
+      "title": "[Event / Appearance]",
       "date": "[Date TBD]",
       "time": "[Time TBD]",
-      "location": "San Francisco, CA",
-      "description": "SoMa street fair weekend — limited SF collab and rubber shoot slots open. Inquire early.",
+      "location": "[Location TBD]",
+      "description": "Details coming soon. Follow socials for announcements.",
       "link": "#",
       "live": false
     },
     {
-      "title": "Folsom Street Fair",
+      "title": "[Shoot / Collab]",
       "date": "[Date TBD]",
       "time": "[Time TBD]",
-      "location": "San Francisco, CA",
-      "description": "Folsom weekend in San Francisco — appearances, fetish shoots, and verified 18+ creator collabs.",
+      "location": "[Location TBD]",
+      "description": "Collaborative rubber & latex session details to be announced.",
       "link": "#",
       "live": false
     },
     {
-      "title": "SF Rubber Weekend",
+      "title": "[Fetish Weekend / Gear Night]",
       "date": "[Date TBD]",
       "time": "[Time TBD]",
-      "location": "San Francisco, CA",
-      "description": "San Francisco rubber & latex weekend — gear nights, studio shoots, and collab bookings.",
+      "location": "[Venue TBD]",
+      "description": "Venue and appearance details coming soon.",
       "link": "#",
       "live": false
     }

@@ -398,7 +398,7 @@ class TestTier1CustomOrderWizard(unittest.TestCase):
             s.page.get_by_role("button", name=re.compile(r"Next: The Brief", re.I)).click()
 
             expect(s.page.locator("#order-brief")).to_be_visible()
-            s.page.locator("#order-brief").fill("Obsidian heavy latex portrait shoot in SF.")
+            s.page.locator("#order-brief").fill("Obsidian heavy latex portrait shoot in studio.")
             find_boundaries_field(s.page).fill("Hooded only, strict discretion.")
             s.page.get_by_role("button", name=re.compile(r"Next: Contact", re.I)).click()
 
