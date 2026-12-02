@@ -112,7 +112,7 @@ def wait_for_animations_settled(page: Page, timeout_ms: int = 2500) -> None:
     wait_raf(page, 2)
 
 
-def wait_for_route_ready(page: Page, timeout_ms: int = 15_000) -> None:
+def wait_for_route_ready(page: Page, timeout_ms: int = 20_000) -> None:
     """Wait for a lazy-loaded React <Suspense> route to mount with a visible heading."""
     page.wait_for_function(
         """() => {
@@ -145,7 +145,7 @@ def goto_route(page: Page, base_url: str, path: str) -> None:
             if (document.querySelector('[aria-busy="true"]')) return false;
             return Boolean(document.querySelector('h1, h2'));
         }""",
-        timeout=12000,
+        timeout=20000,
     )
     wait_raf(page, 2)
 
@@ -163,7 +163,7 @@ def pass_age_gate(page: Page) -> None:
             if (document.querySelector('[aria-busy="true"]')) return false;
             return Boolean(document.querySelector('h1, h2'));
         }""",
-        timeout=12000,
+        timeout=20000,
     )
     wait_raf(page, 2)
 

@@ -2,8 +2,8 @@
 
 Covers:
 - Area 12 (2 tests here: public /admin 404 without 'Admin' title leak, static asset MIME/integrity)
-- Area 13 (10 genuine Admin CMS boundary/edge tests)
-- Area 14 (5 genuine Security Headers & Config boundary tests)
+- Area 13 (13 genuine Admin CMS boundary/edge tests)
+- Area 14 (6 genuine Security Headers & Config boundary tests)
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from tests.e2e.audits import (
     audit_mobile_input_font_sizes,
     get_netlify_global_headers,
     parse_csp_directives,
+    parse_netlify_toml,
 )
 from tests.e2e.harness import get_runtime
 from tests.e2e.helpers import (
@@ -165,7 +166,7 @@ class TestTier2AdminCMSEdgeCases(unittest.TestCase):
             click_admin_tab(s.page, re.compile(r"Raw JSON", re.I))
             textarea = s.page.locator("main textarea").first
             data = json.loads(textarea.input_value())
-            data["brand"]["location"] = "Oakland"
+            data["brand"]["location"] = "Studio East"
             textarea.fill(json.dumps(data, ensure_ascii=False, indent=2))
 
             # Switch back to Content tab without saving first; edit must NOT be wiped!
@@ -173,12 +174,12 @@ class TestTier2AdminCMSEdgeCases(unittest.TestCase):
             expand_admin_section(s.page, re.compile(r"^Brand", re.I))
             loc_input = s.page.locator("main").get_by_label(re.compile(r"^Location$", re.I)).first
             expect(loc_input).to_be_visible()
-            expect(loc_input).to_have_value("Oakland")
+            expect(loc_input).to_have_value("Studio East")
 
             s.page.get_by_role("button", name=re.compile(r"Save\s*&\s*publish", re.I)).click()
             expect(s.page.get_by_text(ADMIN_SAVED_RE).first).to_be_visible()
             self.assertEqual(len(gh.put_requests), 1)
-            self.assertEqual(gh.put_requests[0]["decoded_content"]["brand"]["location"], "Oakland")
+            self.assertEqual(gh.put_requests[0]["decoded_content"]["brand"]["location"], "Studio East")
             s.assert_no_runtime_errors()
 
     def test_04_admin_malformed_and_schema_invalid_json_rejected_before_put(self) -> None:
@@ -494,19 +495,19 @@ class TestTier2AdminCMSEdgeCases(unittest.TestCase):
 
             # Repair JSON directly in Raw JSON tab and save.
             repaired = load_base_site_content()
-            repaired["brand"]["location"] = "Oakland Repaired"
+            repaired["brand"]["location"] = "Studio East Repaired"
             textarea.fill(json.dumps(repaired, ensure_ascii=False, indent=2))
             s.page.get_by_role("button", name=re.compile(r"Save\s*&\s*publish", re.I)).click()
             expect(s.page.get_by_text(ADMIN_SAVED_RE).first).to_be_visible()
             self.assertEqual(len(gh.put_requests), 1)
-            self.assertEqual(gh.put_requests[0]["decoded_content"]["brand"]["location"], "Oakland Repaired")
+            self.assertEqual(gh.put_requests[0]["decoded_content"]["brand"]["location"], "Studio East Repaired")
 
             # Editor recovers fully and Content tab is now accessible.
             content_tab.click()
             expect(content_tab).to_have_attribute("aria-selected", "true")
             expand_admin_section(s.page, re.compile(r"^Brand", re.I))
             loc_input = s.page.locator("main").get_by_label(re.compile(r"^Location$", re.I)).first
-            expect(loc_input).to_have_value("Oakland Repaired")
+            expect(loc_input).to_have_value("Studio East Repaired")
             s.assert_no_runtime_errors()
 
     def test_12_admin_inflight_save_disables_tabs_and_inputs_preventing_clobber(self) -> None:
@@ -662,7 +663,7 @@ class TestTier2AdminCMSEdgeCases(unittest.TestCase):
 
 
 class TestTier2SecurityConfigBoundary(unittest.TestCase):
-    """Tier 2 Boundary Cases — Area 14: Security Headers & Config Boundary Checks (5 tests)."""
+    """Tier 2 Boundary Cases — Area 14: Security Headers & Config Boundary Checks (6 tests)."""
 
     def test_01_netlify_toml_csp_forbids_wildcard_default_and_restricts_objects_and_base(self) -> None:
         headers = get_netlify_global_headers(REPO_ROOT)
@@ -688,6 +689,13 @@ class TestTier2SecurityConfigBoundary(unittest.TestCase):
         self.assertIn("formspree.io", connect)
         self.assertIn("api.github.com", connect)
         self.assertIn("calendar.google.com", joined.get("frame-src", ""))
+
+        script_tokens = [tok.lower() for tok in directives.get("script-src", [])]
+        connect_tokens = [tok.lower() for tok in directives.get("connect-src", [])]
+        self.assertIn("https://www.googletagmanager.com", script_tokens)
+        self.assertIn("https://plausible.io", script_tokens)
+        self.assertNotIn("'unsafe-inline'", script_tokens, "CSP script-src must not allow 'unsafe-inline'")
+        self.assertIn("https://plausible.io", connect_tokens)
 
     def test_03_netlify_toml_csp_zero_violations_on_gallery_checkout_custom_order_and_legal(self) -> None:
         headers = get_netlify_global_headers(REPO_ROOT)
@@ -729,6 +737,72 @@ class TestTier2SecurityConfigBoundary(unittest.TestCase):
             assert lm_el.text is not None
             parsed = date.fromisoformat(lm_el.text.strip())
             self.assertGreaterEqual(parsed, date(2026, 1, 1))
+
+    def test_06_netlify_toml_node_version_cache_control_and_security_headers_intact(self) -> None:
+        cfg = parse_netlify_toml(REPO_ROOT)
+        global_headers = get_netlify_global_headers(REPO_ROOT)
+
+        # Toolchain parity: [build.environment] NODE_VERSION = "22"
+        build_env = cfg.get("build", {}).get("environment", {})
+        self.assertEqual(
+            build_env.get("NODE_VERSION"),
+            "22",
+            f"Expected [build.environment] NODE_VERSION == '22', got {build_env!r}",
+        )
+
+        # Collect all [[headers]] rules setting Cache-Control (case-insensitive key check)
+        cache_by_path: dict[str, list[str]] = {}
+        for block in cfg.get("headers", []):
+            path_key = str(block.get("for", ""))
+            values = block.get("values", {}) or {}
+            for hdr_name, hdr_val in values.items():
+                if hdr_name.lower() == "cache-control":
+                    cache_by_path.setdefault(path_key, []).append(str(hdr_val))
+
+        expected_cache_rules: dict[str, set[str]] = {
+            "/index.html": {"public", "max-age=0", "must-revalidate"},
+            "/assets/*": {"public", "max-age=31536000", "immutable"},
+            "/bg.webp": {"public", "max-age=86400", "stale-while-revalidate=604800"},
+            "/og.png": {"public", "max-age=86400", "stale-while-revalidate=604800"},
+            "/favicon.svg": {"public", "max-age=86400", "stale-while-revalidate=604800"},
+            "/apple-touch-icon.png": {"public", "max-age=86400", "stale-while-revalidate=604800"},
+            "/gallery/*": {"public", "max-age=86400", "stale-while-revalidate=604800"},
+            "/robots.txt": {"public", "max-age=3600"},
+            "/sitemap.xml": {"public", "max-age=3600"},
+        }
+        for path_key, expected_tokens in expected_cache_rules.items():
+            with self.subTest(cache_path=path_key):
+                vals = cache_by_path.get(path_key, [])
+                self.assertEqual(
+                    len(vals),
+                    1,
+                    f"Expected exactly 1 Cache-Control rule for {path_key!r}, saw {vals!r}",
+                )
+                actual_tokens = {tok.strip().lower() for tok in vals[0].split(",") if tok.strip()}
+                self.assertEqual(
+                    actual_tokens,
+                    expected_tokens,
+                    f"Unexpected Cache-Control directives for {path_key!r}: {vals[0]!r}",
+                )
+
+        # Global /* security headers must remain intact and NOT declare Cache-Control
+        self.assertNotIn(
+            "cache-control",
+            {k.lower() for k in global_headers},
+            "Global '/*' [[headers]] block must not set Cache-Control (use per-path rules)",
+        )
+        self.assertEqual(global_headers.get("X-Content-Type-Options", "").strip().lower(), "nosniff")
+        self.assertEqual(global_headers.get("X-Frame-Options", "").strip().upper(), "DENY")
+        self.assertEqual(global_headers.get("Referrer-Policy", "").strip().lower(), "no-referrer")
+        perm = global_headers.get("Permissions-Policy", "").lower()
+        self.assertIn("camera=()", perm)
+        self.assertIn("microphone=()", perm)
+        self.assertIn("geolocation=()", perm)
+
+        csp = global_headers.get("Content-Security-Policy", "")
+        directives = parse_csp_directives(csp)
+        self.assertIn("https://plausible.io", [t.lower() for t in directives.get("script-src", [])])
+        self.assertIn("https://plausible.io", [t.lower() for t in directives.get("connect-src", [])])
 
 
 if __name__ == "__main__":

@@ -36,9 +36,16 @@ from tests.e2e.audits import (  # noqa: E402
     parse_netlify_toml,
 )
 from tests.e2e.harness import (  # noqa: E402
+    BLOCKED_EXTERNAL_HOSTS,
+    VITE_CLIENT_MJS_PATH,
+    VITE_DEV_NO_WS_CLIENT_SHIM,
     E2ERuntime,
     ViteServerProcess,
+    _host_matches_blocked,
     allocate_free_port,
+    check_vite_client_shim_parity,
+    contains_websocket_reference,
+    extract_esm_exports,
     find_vite_command,
     get_runtime,
 )
@@ -48,6 +55,7 @@ from tests.e2e.mocks import (  # noqa: E402
     encode_github_content_b64,
     load_base_site_content,
 )
+from tests.e2e.privacy import verify_location_privacy_matcher  # noqa: E402
 
 TIER_MODULES: dict[int, list[str]] = {
     1: [
@@ -205,7 +213,7 @@ def run_self_check() -> int:
     gh = StatefulGitHubContentMock(initial_content=base_content)
     st_get, get_body = gh.handle_get_payload()
     modified = dict(base_content)
-    modified["brand"] = dict(base_content["brand"], location="Oakland")
+    modified["brand"] = dict(base_content["brand"], location="Studio East")
     st_put1, put1_body = gh.handle_put_payload(
         {"sha": get_body["sha"], "content": encode_github_content_b64(modified)}
     )
@@ -237,7 +245,7 @@ def run_self_check() -> int:
         and st_sha3_1 == 200
         and st_sha3_2 == 200
         and len(set(sha3_seq)) == 3
-        and gh.content["brand"]["location"] == "Oakland"
+        and gh.content["brand"]["location"] == "Studio East"
     )
     _record(
         "stateful_github_mock",
@@ -300,9 +308,34 @@ def run_self_check() -> int:
         if created_temp_shot_dir is not None and created_temp_shot_dir.exists():
             shutil.rmtree(created_temp_shot_dir, ignore_errors=True)
 
+    # 10. Vite dev /@vite/client shim export parity & zero-WebSocket guard
+    shim_ok, shim_detail = check_vite_client_shim_parity()
+    _record("vite_dev_client_shim_parity", shim_ok, shim_detail)
+
+    # 11. Blocked external hosts defense-in-depth (including plausible.io & subdomain matching)
+    blocked_ok = (
+        "plausible.io" in BLOCKED_EXTERNAL_HOSTS
+        and _host_matches_blocked("plausible.io")
+        and _host_matches_blocked("api.plausible.io")
+        and _host_matches_blocked("PLAUSIBLE.IO:443")
+        and _host_matches_blocked("www.googletagmanager.com")
+        and _host_matches_blocked("api.github.com")
+        and not _host_matches_blocked("notplausible.io")
+        and not _host_matches_blocked("127.0.0.1")
+    )
+    _record(
+        "blocked_external_hosts_plausible_and_subdomains",
+        blocked_ok,
+        f"count={len(BLOCKED_EXTERNAL_HOSTS)}, plausible_present={'plausible.io' in BLOCKED_EXTERNAL_HOSTS}",
+    )
+
+    # 12. Location-privacy negative-assertion matcher (rejects forbidden places, preserves SFW)
+    privacy_ok, privacy_detail = verify_location_privacy_matcher()
+    _record("location_privacy_matcher", privacy_ok, privacy_detail)
+
     rt = get_runtime()
 
-    # 10. Live Playwright headless smoke check on BOTH Chromium and WebKit
+    # 13-14. Live Playwright headless smoke check on BOTH Chromium and WebKit
     from urllib.parse import quote
 
     html_doc = (

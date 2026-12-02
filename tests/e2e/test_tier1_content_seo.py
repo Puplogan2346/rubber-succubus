@@ -1,8 +1,8 @@
 """Tier 1 — Content, Legal & SEO Feature Coverage.
 
 Covers Feature Areas 7–12 (Gallery & Lightbox, FAQ Accordion + JSON-LD, Events,
-Connect Hub & Forms, Legal Pages, SEO/Meta & Static Assets) with 5 distinct genuine
-tests per area (30 tests total).
+Connect Hub & Forms, Legal Pages, SEO/Meta & Static Assets) with 31 distinct genuine
+tests across the 6 areas.
 """
 
 from __future__ import annotations
@@ -18,13 +18,24 @@ from playwright.sync_api import expect
 
 from tests.e2e.audits import audit_headings_and_landmarks, audit_layout_and_assets
 from tests.e2e.harness import get_runtime
-from tests.e2e.helpers import COPIED_TEXT_RE, find_copy_button, goto_route
+from tests.e2e.helpers import (
+    COPIED_TEXT_RE,
+    find_copy_button,
+    goto_route,
+    pass_age_gate,
+    wait_raf,
+)
 from tests.e2e.mocks import (
     CalendarEmbedMock,
     FormspreeMock,
     MailchimpMock,
     install_site_content_override,
     load_base_site_content,
+)
+from tests.e2e.privacy import (
+    ALL_PUBLIC_ROUTES,
+    PUBLIC_LEGAL_ROUTES,
+    audit_rendered_location_privacy,
 )
 
 POPULATED_GALLERY_FIXTURE = [
@@ -348,7 +359,7 @@ class TestTier1EventsPage(unittest.TestCase):
                             "time": "2:00 PM",
                             "location": "Private Studio",
                             "description": "Rubber showcase and photo walk.",
-                            "link": "https://example.com/dore",
+                            "link": "https://example.com/rubber-social",
                             "live": True,
                         }
                     ]
@@ -537,7 +548,7 @@ class TestTier1LegalPages(unittest.TestCase):
 
 
 class TestTier1SeoMetaAndAssets(unittest.TestCase):
-    """Feature Area 12: SEO, Meta & Static Assets (5 tests)."""
+    """Feature Area 12: SEO, Meta & Static Assets (6 tests)."""
 
     def test_01_index_html_dark_class_rta_adult_meta_and_apple_touch_icon(self) -> None:
         rt = get_runtime()
@@ -656,6 +667,98 @@ class TestTier1SeoMetaAndAssets(unittest.TestCase):
             expect(footer).to_be_visible()
             expect(footer.get_by_role("button", name=re.compile(r"^Admin$", re.I))).to_have_count(0)
             expect(footer.get_by_role("link", name=re.compile(r"^Admin$", re.I))).to_have_count(0)
+            s.assert_no_runtime_errors()
+
+    def test_06_rendered_public_routes_contain_zero_location_mentions_while_allowing_sfw(self) -> None:
+        rt = get_runtime()
+        with rt.new_context(
+            viewport={"width": 1440, "height": 900},
+            reduced_motion="reduce",
+            age_verified=False,
+        ) as s:
+            # Phase A: Pre-AgeGate legal bypass routes (/privacy, /terms, /2257)
+            for path in PUBLIC_LEGAL_ROUTES:
+                with self.subTest(phase="pre_age_gate_legal", route=path):
+                    goto_route(s.page, rt.preview_url, path)
+                    expect(s.page.get_by_role("dialog")).to_have_count(0)
+                    res = audit_rendered_location_privacy(s.page)
+                    self.assertGreaterEqual(
+                        len(res["body_text"].strip()),
+                        40,
+                        f"Unexpectedly empty body text on pre-gate {path}: {res['body_text']!r}",
+                    )
+                    self.assertGreaterEqual(
+                        res["meta_count"],
+                        5,
+                        f"Expected >= 5 head <meta> tags on pre-gate {path}, saw {res['meta_count']}",
+                    )
+                    self.assertTrue(
+                        res["ok"],
+                        f"Forbidden location mention(s) on pre-gate {path}: {res['violations']}",
+                    )
+
+            # Phase B: Pre-AgeGate '/' (AgeGate modal copy + head meta + JSON-LD)
+            with self.subTest(phase="pre_age_gate_dialog", route="/"):
+                goto_route(s.page, rt.preview_url, "/")
+                expect(s.page.get_by_role("dialog")).to_be_visible()
+                gate_res = audit_rendered_location_privacy(s.page)
+                self.assertGreaterEqual(len(gate_res["body_text"].strip()), 40)
+                self.assertGreaterEqual(gate_res["meta_count"], 5)
+                self.assertTrue(
+                    gate_res["ok"],
+                    f"Forbidden location mention(s) on pre-gate /: {gate_res['violations']}",
+                )
+
+            pass_age_gate(s.page)
+
+            # Phase C: Post-AgeGate all 11 public routes
+            for path in ALL_PUBLIC_ROUTES:
+                with self.subTest(phase="post_age_gate", route=path):
+                    if path != "/":
+                        goto_route(s.page, rt.preview_url, path)
+                    s.page.evaluate(
+                        """async () => {
+                            const step = Math.max(300, Math.floor(window.innerHeight * 0.7));
+                            const maxH = document.body.scrollHeight;
+                            for (let y = 0; y <= maxH; y += step) {
+                                window.scrollTo({ top: y, behavior: "instant" });
+                                await new Promise((r) => requestAnimationFrame(r));
+                            }
+                            window.scrollTo({ top: maxH, behavior: "instant" });
+                            await new Promise((r) => requestAnimationFrame(r));
+                            window.scrollTo({ top: 0, behavior: "instant" });
+                            await new Promise((r) => requestAnimationFrame(r));
+                        }"""
+                    )
+                    wait_raf(s.page, 2)
+                    res = audit_rendered_location_privacy(s.page)
+                    self.assertGreaterEqual(
+                        len(res["body_text"].strip()),
+                        40,
+                        f"Unexpectedly empty body text on {path}: {res['body_text']!r}",
+                    )
+                    self.assertGreaterEqual(
+                        res["meta_count"],
+                        5,
+                        f"Expected >= 5 head <meta> tags on {path}, saw {res['meta_count']}",
+                    )
+                    if path == "/services":
+                        self.assertRegex(
+                            res["body_text"],
+                            re.compile(r"\bSFW\b"),
+                            "Expected harmless 'SFW' copy rendered on /services to confirm zero false positive",
+                        )
+                    if path == "/faq":
+                        self.assertGreaterEqual(
+                            res["jsonld_count"],
+                            2,
+                            f"Expected WebSite/Person + FAQPage JSON-LD scripts on /faq, saw {res['jsonld_count']}",
+                        )
+                    self.assertTrue(
+                        res["ok"],
+                        f"Forbidden location mention(s) on {path}: {res['violations']}",
+                    )
+
             s.assert_no_runtime_errors()
 
 

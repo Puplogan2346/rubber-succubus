@@ -12,7 +12,7 @@ import unittest
 
 from playwright.sync_api import Route, expect
 
-from tests.e2e.audits import audit_layout_and_assets
+from tests.e2e.audits import audit_layout_and_assets, compute_contrast_ratio
 from tests.e2e.harness import get_runtime
 from tests.e2e.helpers import (
     AGE_CONFIRM_RE,
@@ -192,7 +192,7 @@ class TestTier2NavAndBannerBoundary(unittest.TestCase):
 
 
 class TestTier2HomeBoundary(unittest.TestCase):
-    """Tier 2 Boundary Cases — Area 3: Home Page (2 tests here + 3 in a11y_visual = 5)."""
+    """Tier 2 Boundary Cases — Area 3: Home Page (4 tests here + 3 in a11y_visual = 7)."""
 
     def test_01_home_empty_ticker_words_guard(self) -> None:
         rt = get_runtime()
@@ -232,6 +232,106 @@ class TestTier2HomeBoundary(unittest.TestCase):
             gift_input.fill("  padded@example.com  ")
             s.page.get_by_role("button", name=re.compile(r"Unlock It", re.I)).click()
             expect(s.page.get_by_role("link", name=re.compile(r"Free Teaser Set", re.I))).to_be_visible()
+            s.assert_no_runtime_errors()
+
+    def test_03_home_vault_empty_label_fallback_and_focus_visible_ring(self) -> None:
+        rt = get_runtime()
+        with rt.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as s:
+            for bad_label in ("", "   "):
+                with self.subTest(label=bad_label):
+                    s.page.unroute("**/src/config/site-content.json*")
+                    install_site_content_override(
+                        s.page,
+                        {
+                            "vault": {
+                                "url": "https://onlyfans.com/rubber_succubus",
+                                "label": bad_label,
+                            }
+                        },
+                    )
+                    goto_route(s.page, rt.dev_url, "/")
+                    vault_link = s.page.get_by_role("link", name=re.compile(r"^Unlock the Vault$", re.I))
+                    vault_link.scroll_into_view_if_needed()
+                    expect(vault_link).to_be_visible()
+                    self.assertEqual(vault_link.get_attribute("href"), "https://onlyfans.com/rubber_succubus")
+                    self.assertEqual(vault_link.get_attribute("target"), "_blank")
+                    rel = (vault_link.get_attribute("rel") or "").lower()
+                    self.assertIn("noopener", rel)
+                    self.assertIn("noreferrer", rel)
+                    self.assertEqual((vault_link.text_content() or "").strip(), "Unlock the Vault")
+
+                    cls = vault_link.get_attribute("class") or ""
+                    self.assertIn("focus-visible:ring-2", cls)
+                    self.assertIn("focus-visible:ring-red-500", cls)
+
+                    # Focus preceding link and Tab onto Vault CTA to verify real keyboard :focus-visible ring
+                    s.page.locator('main a[href="/connect"]').first.focus()
+                    for _ in range(15):
+                        s.page.keyboard.press("Tab")
+                        if vault_link.evaluate("(el) => document.activeElement === el"):
+                            break
+                    wait_raf(s.page, 3)
+
+                    focus_info = vault_link.evaluate(
+                        r"""(el) => {
+                            const cs = getComputedStyle(el);
+                            const shadow = cs.boxShadow || "";
+                            const matches = shadow.match(/(?:oklab|oklch|rgba?|color)\([^)]+\)/gi) || [];
+                            const samples = matches.map((col) => {
+                                const c = document.createElement("canvas");
+                                c.width = 1; c.height = 1;
+                                const ctx = c.getContext("2d", { willReadFrequently: true });
+                                ctx.fillStyle = col;
+                                ctx.fillRect(0, 0, 1, 1);
+                                return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+                            });
+                            return {
+                                isActive: document.activeElement === el,
+                                matchesFV: el.matches(":focus-visible"),
+                                boxShadow: shadow,
+                                samples,
+                            };
+                        }"""
+                    )
+                    self.assertTrue(focus_info["isActive"], f"Keyboard Tab did not focus Vault CTA: {focus_info}")
+                    self.assertTrue(focus_info["matchesFV"], f"Vault CTA missing :focus-visible: {focus_info}")
+                    self.assertNotEqual(focus_info["boxShadow"], "none", f"Vault CTA missing focus ring: {focus_info}")
+                    ratios = [
+                        compute_contrast_ratio(tuple(rgba), (0, 0, 0))
+                        for rgba in focus_info["samples"]
+                        if rgba[3] > 0
+                    ]
+                    self.assertTrue(ratios, f"No visible focus ring color sampled on Vault CTA: {focus_info}")
+                    self.assertGreaterEqual(
+                        max(ratios),
+                        3.0,
+                        f"Vault CTA focus ring contrast {max(ratios):.2f}:1 < 3.0:1: {focus_info}",
+                    )
+            s.assert_no_runtime_errors()
+
+    def test_04_home_vault_empty_and_unsafe_urls_hide_section(self) -> None:
+        rt = get_runtime()
+        with rt.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as s:
+            for bad_url in ("", "   ", "javascript:alert(1)", "data:text/html,hi", "ftp://example.com"):
+                with self.subTest(vault_url=bad_url):
+                    s.page.unroute("**/src/config/site-content.json*")
+                    install_site_content_override(
+                        s.page,
+                        {"vault": {"url": bad_url, "label": "Unlock everything"}},
+                    )
+                    goto_route(s.page, rt.dev_url, "/")
+                    expect(
+                        s.page.get_by_role("heading", level=1, name=re.compile(r"Rubber Succubus", re.I))
+                    ).to_be_visible()
+                    expect(s.page.get_by_role("heading", name=re.compile(r"^The Vault$", re.I))).to_have_count(0)
+                    expect(
+                        s.page.get_by_role("link", name=re.compile(r"Unlock everything|Unlock the Vault", re.I))
+                    ).to_have_count(0)
+                    expect(
+                        s.page.locator(
+                            'main a[href^="javascript:" i], main a[href^="data:" i], main a[href^="ftp:" i]'
+                        )
+                    ).to_have_count(0)
             s.assert_no_runtime_errors()
 
 
@@ -658,7 +758,7 @@ class TestTier2FAQBoundary(unittest.TestCase):
 
 
 class TestTier2EventsBoundary(unittest.TestCase):
-    """Tier 2 Boundary Cases — Area 9: Events (3 tests here + 2 in a11y_visual = 5)."""
+    """Tier 2 Boundary Cases — Area 9: Events (5 tests here + 2 in a11y_visual = 7)."""
 
     def test_01_events_unsafe_javascript_and_empty_links_suppressed(self) -> None:
         rt = get_runtime()
@@ -835,6 +935,99 @@ class TestTier2EventsBoundary(unittest.TestCase):
             video_link.click()
             expect(s.page).to_have_url(re.compile(r"/services/?$"))
             self.assertEqual(s.page.evaluate("() => window.__gallerySpa"), "ok")
+            s.assert_no_runtime_errors()
+
+    def test_05_events_empty_and_whitespace_location_omits_map_pin_row(self) -> None:
+        rt = get_runtime()
+        with rt.new_context(viewport={"width": 1440, "height": 900}) as s:
+            install_site_content_override(
+                s.page,
+                {
+                    "upcomingEvents": [
+                        {
+                            "title": "Empty Location Night",
+                            "date": "Nov 1, 2026",
+                            "time": "8:00 PM",
+                            "location": "",
+                            "description": "Empty location boundary event.",
+                            "link": "",
+                            "live": True,
+                        },
+                        {
+                            "title": "Whitespace Location Night",
+                            "date": "Nov 2, 2026",
+                            "time": "9:00 PM",
+                            "location": "   ",
+                            "description": "Whitespace location boundary event.",
+                            "link": "",
+                            "live": True,
+                        },
+                        {
+                            "title": "Populated Studio Night",
+                            "date": "Nov 3, 2026",
+                            "time": "10:00 PM",
+                            "location": "Studio North",
+                            "description": "Populated location control event.",
+                            "link": "",
+                            "live": True,
+                        },
+                    ]
+                },
+            )
+            goto_route(s.page, rt.dev_url, "/events")
+            for text in (
+                "Empty Location Night",
+                "Whitespace Location Night",
+                "Populated Studio Night",
+                "Nov 1, 2026",
+                "8:00 PM",
+                "Nov 2, 2026",
+                "9:00 PM",
+                "Nov 3, 2026",
+                "10:00 PM",
+                "Studio North",
+            ):
+                expect(s.page.get_by_text(text)).to_be_visible()
+
+            cards = s.page.evaluate(
+                r"""() => {
+                    const out = {};
+                    for (const h3 of document.querySelectorAll("main h3")) {
+                        const title = (h3.innerText || "").trim();
+                        const card = h3.closest("div.p-6") || h3.parentElement;
+                        if (!card) continue;
+                        const svgs = Array.from(card.querySelectorAll("svg"));
+                        const mapPins = svgs.filter((svg) =>
+                            (svg.getAttribute("class") || "").includes("lucide-map-pin")
+                        );
+                        const metaSpans = Array.from(card.querySelectorAll("div.flex.flex-wrap span"))
+                            .map((sp) => (sp.innerText || "").trim())
+                            .filter(Boolean);
+                        out[title] = {
+                            svgCount: svgs.length,
+                            mapPinCount: mapPins.length,
+                            metaItems: metaSpans,
+                        };
+                    }
+                    return out;
+                }"""
+            )
+            self.assertEqual(
+                cards.get("Empty Location Night"),
+                {"svgCount": 2, "mapPinCount": 0, "metaItems": ["Nov 1, 2026", "8:00 PM"]},
+                f"Unexpected Empty Location Night card metadata: {cards}",
+            )
+            self.assertEqual(
+                cards.get("Whitespace Location Night"),
+                {"svgCount": 2, "mapPinCount": 0, "metaItems": ["Nov 2, 2026", "9:00 PM"]},
+                f"Unexpected Whitespace Location Night card metadata: {cards}",
+            )
+            self.assertEqual(
+                cards.get("Populated Studio Night"),
+                {"svgCount": 3, "mapPinCount": 1, "metaItems": ["Nov 3, 2026", "10:00 PM", "Studio North"]},
+                f"Unexpected Populated Studio Night card metadata: {cards}",
+            )
+            expect(s.page.locator("main svg.lucide-map-pin")).to_have_count(1)
             s.assert_no_runtime_errors()
 
 

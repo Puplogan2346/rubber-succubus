@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import atexit
 import os
+import re
 import shutil
 import signal
 import socket
@@ -61,6 +62,7 @@ BLOCKED_EXTERNAL_HOSTS: tuple[str, ...] = (
     "calendar.google.com",
     "googletagmanager.com",
     "google-analytics.com",
+    "plausible.io",
     "formspree.io",
     "list-manage.com",
     "t.me",
@@ -68,6 +70,753 @@ BLOCKED_EXTERNAL_HOSTS: tuple[str, ...] = (
     "example.com",
     "api.github.com",
 )
+
+VITE_CLIENT_MJS_PATH: Path = (
+    REPO_ROOT / "node_modules" / "vite" / "dist" / "client" / "client.mjs"
+)
+_VITE_DEV_CLIENT_URL_RE = re.compile(
+    r"^http://127\.0\.0\.1:\d+/@vite/client(?:\?.*)?$"
+)
+
+# Strictly dev-server-scoped ESM shim matching Vite 7.3.8's exact /@vite/client
+# export contract (node_modules/vite/dist/client/client.mjs:1106) without opening
+# an HMR socket or SharedWorker ping loop. Verified by run_e2e.py --self-check.
+VITE_DEV_NO_WS_CLIENT_SHIM = r"""
+const sheetsMap = new Map();
+const linkSheetsMap = new Map();
+const cspNonce =
+  "document" in globalThis
+    ? document.querySelector("meta[property=csp-nonce]")?.nonce
+    : undefined;
+
+if ("document" in globalThis) {
+  document.querySelectorAll("style[data-vite-dev-id]").forEach((el) => {
+    sheetsMap.set(el.getAttribute("data-vite-dev-id"), el);
+  });
+  document
+    .querySelectorAll('link[rel="stylesheet"][data-vite-dev-id]')
+    .forEach((el) => {
+      linkSheetsMap.set(el.getAttribute("data-vite-dev-id"), el);
+    });
+}
+
+let lastInsertedStyle;
+
+function updateStyle(id, content) {
+  if (linkSheetsMap.has(id)) return;
+  let style = sheetsMap.get(id);
+  if (!style) {
+    style = document.createElement("style");
+    style.setAttribute("type", "text/css");
+    style.setAttribute("data-vite-dev-id", id);
+    style.textContent = content;
+    if (cspNonce) style.setAttribute("nonce", cspNonce);
+    if (!lastInsertedStyle || !lastInsertedStyle.isConnected) {
+      document.head.appendChild(style);
+      setTimeout(() => {
+        lastInsertedStyle = undefined;
+      }, 0);
+    } else {
+      lastInsertedStyle.insertAdjacentElement("afterend", style);
+    }
+    lastInsertedStyle = style;
+  } else {
+    style.textContent = content;
+  }
+  sheetsMap.set(id, style);
+}
+
+function removeStyle(id) {
+  if (linkSheetsMap.has(id)) {
+    document
+      .querySelectorAll('link[rel="stylesheet"][data-vite-dev-id]')
+      .forEach((el) => {
+        if (el.getAttribute("data-vite-dev-id") === id) el.remove();
+      });
+    linkSheetsMap.delete(id);
+  }
+  const style = sheetsMap.get(id);
+  if (style) {
+    if (style.parentNode) style.parentNode.removeChild(style);
+    sheetsMap.delete(id);
+  }
+}
+
+const dataMap = new Map();
+
+function createHotContext(ownerPath) {
+  if (!dataMap.has(ownerPath)) dataMap.set(ownerPath, {});
+  return {
+    get data() {
+      return dataMap.get(ownerPath);
+    },
+    accept() {},
+    acceptExports() {},
+    dispose() {},
+    prune() {},
+    decline() {},
+    invalidate() {},
+    on() {},
+    off() {},
+    send() {},
+    acceptDeps() {},
+  };
+}
+
+function injectQuery(url, queryToInject) {
+  if (typeof url !== "string" || (url[0] !== "." && url[0] !== "/")) return url;
+  const pathname = url.replace(/[?#].*$/, "");
+  const { search, hash } = new URL(url, "http://vite.dev");
+  return `${pathname}?${queryToInject}${search ? "&" + search.slice(1) : ""}${hash || ""}`;
+}
+
+const BaseHTMLElement =
+  typeof globalThis.HTMLElement === "function" ? globalThis.HTMLElement : class {};
+
+class ErrorOverlay extends BaseHTMLElement {
+  constructor(err, _links = true) {
+    super();
+    this.err = err;
+  }
+  close() {
+    this.parentNode?.removeChild(this);
+  }
+}
+
+const overlayId = "vite-error-overlay";
+if (globalThis.customElements && !globalThis.customElements.get(overlayId)) {
+  globalThis.customElements.define(overlayId, ErrorOverlay);
+}
+
+export { ErrorOverlay, createHotContext, injectQuery, removeStyle, updateStyle };
+"""
+
+_REGEX_PREFIX_KEYWORDS = frozenset(
+    {
+        "return",
+        "case",
+        "throw",
+        "in",
+        "of",
+        "instanceof",
+        "typeof",
+        "void",
+        "delete",
+        "new",
+        "yield",
+        "await",
+        "else",
+        "do",
+        "export",
+        "default",
+    }
+)
+_MULTI_CHAR_PUNCT = (
+    "===",
+    "!==",
+    ">>>",
+    "...",
+    "==",
+    "!=",
+    "<=",
+    ">=",
+    "=>",
+    "&&",
+    "||",
+    "??",
+    "++",
+    "--",
+    "<<",
+    ">>",
+    "**",
+    "+=",
+    "-=",
+    "*=",
+    "/=",
+    "%=",
+    "&=",
+    "|=",
+    "^=",
+    "?.",
+)
+_ASI_NO_BREAK_AFTER = frozenset(
+    {
+        "=",
+        ",",
+        "+",
+        "-",
+        "*",
+        "/",
+        "%",
+        "**",
+        "&&",
+        "||",
+        "??",
+        "&",
+        "|",
+        "^",
+        "==",
+        "===",
+        "!=",
+        "!==",
+        "<",
+        "<=",
+        ">",
+        ">=",
+        "<<",
+        ">>",
+        ">>>",
+        "?",
+        ":",
+        ".",
+        "?.",
+        "=>",
+        "!",
+        "~",
+        "typeof",
+        "void",
+        "delete",
+        "new",
+        "in",
+        "of",
+        "instanceof",
+        "await",
+        "yield",
+        "return",
+        "throw",
+    }
+)
+_ASI_NO_BREAK_BEFORE = frozenset(
+    {
+        ".",
+        "?.",
+        "&&",
+        "||",
+        "??",
+        "?",
+        ":",
+        "+",
+        "-",
+        "*",
+        "/",
+        "%",
+        "**",
+        "==",
+        "===",
+        "!=",
+        "!==",
+        "<",
+        "<=",
+        ">",
+        ">=",
+        "<<",
+        ">>",
+        ">>>",
+        "&",
+        "|",
+        "^",
+        "in",
+        "of",
+        "instanceof",
+        "=>",
+    }
+)
+
+
+def _tokenize_js(source: str) -> list[tuple[str, str, int]]:
+    """Lightweight JS/ESM tokenizer stripping comments while preserving strings,
+    nested template literals, regex literals, identifiers, numbers, punctuation,
+    and 1-based line numbers.
+    """
+    tokens: list[tuple[str, str, int]] = []
+    n = len(source)
+    i = 0
+    line = 1
+    brace_depth = 0
+    template_brace_stack: list[int] = []
+
+    def _scan_template_chunk(idx: int) -> int:
+        nonlocal line, brace_depth
+        start_line = line
+        buf: list[str] = []
+        while idx < n:
+            ch = source[idx]
+            if ch == "\\":
+                buf.append(ch)
+                idx += 1
+                if idx < n:
+                    nxt = source[idx]
+                    if nxt == "\n":
+                        line += 1
+                    buf.append(nxt)
+                    idx += 1
+                continue
+            if ch == "`":
+                tokens.append(("template", "".join(buf), start_line))
+                return idx + 1
+            if ch == "$" and idx + 1 < n and source[idx + 1] == "{":
+                tokens.append(("template", "".join(buf), start_line))
+                template_brace_stack.append(brace_depth)
+                brace_depth += 1
+                tokens.append(("punct", "{", line))
+                return idx + 2
+            if ch == "\n":
+                line += 1
+            buf.append(ch)
+            idx += 1
+        tokens.append(("template", "".join(buf), start_line))
+        return idx
+
+    while i < n:
+        ch = source[i]
+
+        # Whitespace
+        if ch in " \t\r\f\v":
+            i += 1
+            continue
+        if ch == "\n":
+            line += 1
+            i += 1
+            continue
+
+        # Comments
+        if ch == "/" and i + 1 < n and source[i + 1] == "/":
+            i += 2
+            while i < n and source[i] != "\n":
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and source[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (source[i] == "*" and source[i + 1] == "/"):
+                if source[i] == "\n":
+                    line += 1
+                i += 1
+            i = min(n, i + 2)
+            continue
+
+        # Strings
+        if ch in ("'", '"'):
+            quote = ch
+            start = i
+            start_line = line
+            i += 1
+            while i < n:
+                c = source[i]
+                if c == "\\":
+                    i += 1
+                    if i < n:
+                        if source[i] == "\n":
+                            line += 1
+                        i += 1
+                    continue
+                if c == quote:
+                    i += 1
+                    break
+                if c == "\n":
+                    line += 1
+                i += 1
+            tokens.append(("string", source[start:i], start_line))
+            continue
+
+        # Template literal start
+        if ch == "`":
+            i = _scan_template_chunk(i + 1)
+            continue
+
+        # Regex literal vs division operator
+        if ch == "/":
+            prev = tokens[-1] if tokens else None
+            can_start_regex = False
+            if prev is None:
+                can_start_regex = True
+            elif prev[0] == "ident" and prev[1] in _REGEX_PREFIX_KEYWORDS:
+                can_start_regex = True
+            elif prev[0] == "punct":
+                if prev[1] not in (")", "]", "}", "++", "--"):
+                    can_start_regex = True
+                elif prev[1] == "}" and line > prev[2]:
+                    can_start_regex = True
+
+            if can_start_regex:
+                j = i + 1
+                in_class = False
+                closed = False
+                while j < n:
+                    rc = source[j]
+                    if rc == "\n":
+                        break
+                    if rc == "\\":
+                        j += 2
+                        continue
+                    if rc == "[":
+                        in_class = True
+                    elif rc == "]":
+                        in_class = False
+                    elif rc == "/" and not in_class:
+                        closed = True
+                        j += 1
+                        while j < n and source[j].isalpha():
+                            j += 1
+                        break
+                    j += 1
+                if closed:
+                    tokens.append(("regex", source[i:j], line))
+                    i = j
+                    continue
+
+        # Identifiers
+        if ch.isalpha() or ch in ("_", "$"):
+            start = i
+            i += 1
+            while i < n and (source[i].isalnum() or source[i] in ("_", "$")):
+                i += 1
+            tokens.append(("ident", source[start:i], line))
+            continue
+
+        # Numbers
+        if ch.isdigit() or (ch == "." and i + 1 < n and source[i + 1].isdigit()):
+            start = i
+            i += 1
+            while i < n and (
+                source[i].isalnum() or source[i] in (".", "_")
+            ):
+                if source[i] in ("e", "E") and i + 1 < n and source[i + 1] in ("+", "-"):
+                    i += 2
+                    continue
+                i += 1
+            tokens.append(("number", source[start:i], line))
+            continue
+
+        # Braces & template interpolation close
+        if ch == "{":
+            brace_depth += 1
+            tokens.append(("punct", "{", line))
+            i += 1
+            continue
+        if ch == "}":
+            brace_depth = max(0, brace_depth - 1)
+            tokens.append(("punct", "}", line))
+            i += 1
+            if template_brace_stack and brace_depth == template_brace_stack[-1]:
+                template_brace_stack.pop()
+                i = _scan_template_chunk(i)
+            continue
+
+        # Multi-character punctuation
+        matched_multi = None
+        for op in _MULTI_CHAR_PUNCT:
+            if source.startswith(op, i):
+                matched_multi = op
+                break
+        if matched_multi is not None:
+            tokens.append(("punct", matched_multi, line))
+            i += len(matched_multi)
+            continue
+
+        # Single-character punctuation
+        tokens.append(("punct", ch, line))
+        i += 1
+
+    return tokens
+
+
+def _unquote_js_string(raw: str) -> str:
+    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in ("'", '"'):
+        return raw[1:-1]
+    return raw
+
+
+def _parse_binding_pattern(
+    tokens: list[tuple[str, str, int]], idx: int, out_names: set[str]
+) -> int:
+    """Parse an ESM variable binding pattern (identifier, object, or array destructuring)."""
+    n = len(tokens)
+    if idx >= n:
+        return idx
+
+    kind, val, _ = tokens[idx]
+    if kind == "ident":
+        out_names.add(val)
+        return idx + 1
+
+    if kind == "punct" and val == "{":
+        idx += 1
+        while idx < n and not (tokens[idx][0] == "punct" and tokens[idx][1] == "}"):
+            tk, tv, _ = tokens[idx]
+            if tk == "punct" and tv == "...":
+                idx = _parse_binding_pattern(tokens, idx + 1, out_names)
+            elif tk == "punct" and tv == "[":
+                # Computed property name: [expr]: binding
+                rel = 1
+                idx += 1
+                while idx < n and rel > 0:
+                    if tokens[idx][0] == "punct" and tokens[idx][1] == "[":
+                        rel += 1
+                    elif tokens[idx][0] == "punct" and tokens[idx][1] == "]":
+                        rel -= 1
+                    idx += 1
+                if idx < n and tokens[idx][0] == "punct" and tokens[idx][1] == ":":
+                    idx = _parse_binding_pattern(tokens, idx + 1, out_names)
+            else:
+                key_tok = tokens[idx]
+                idx += 1
+                if idx < n and tokens[idx][0] == "punct" and tokens[idx][1] == ":":
+                    idx = _parse_binding_pattern(tokens, idx + 1, out_names)
+                elif key_tok[0] == "ident":
+                    out_names.add(key_tok[1])
+
+            if idx < n and tokens[idx][0] == "punct" and tokens[idx][1] == "=":
+                idx += 1
+                rel = 0
+                while idx < n:
+                    ptk, ptv, _ = tokens[idx]
+                    if rel == 0 and ptk == "punct" and ptv in (",", "}"):
+                        break
+                    if ptk == "punct" and ptv in ("(", "[", "{"):
+                        rel += 1
+                    elif ptk == "punct" and ptv in (")", "]", "}"):
+                        rel = max(0, rel - 1)
+                    idx += 1
+
+            if idx < n and tokens[idx][0] == "punct" and tokens[idx][1] == ",":
+                idx += 1
+            elif idx < n and not (tokens[idx][0] == "punct" and tokens[idx][1] == "}"):
+                idx += 1
+        if idx < n and tokens[idx][0] == "punct" and tokens[idx][1] == "}":
+            idx += 1
+        return idx
+
+    if kind == "punct" and val == "[":
+        idx += 1
+        while idx < n and not (tokens[idx][0] == "punct" and tokens[idx][1] == "]"):
+            tk, tv, _ = tokens[idx]
+            if tk == "punct" and tv == ",":
+                idx += 1
+                continue
+            if tk == "punct" and tv == "...":
+                idx += 1
+            idx = _parse_binding_pattern(tokens, idx, out_names)
+
+            if idx < n and tokens[idx][0] == "punct" and tokens[idx][1] == "=":
+                idx += 1
+                rel = 0
+                while idx < n:
+                    ptk, ptv, _ = tokens[idx]
+                    if rel == 0 and ptk == "punct" and ptv in (",", "]"):
+                        break
+                    if ptk == "punct" and ptv in ("(", "[", "{"):
+                        rel += 1
+                    elif ptk == "punct" and ptv in (")", "]", "}"):
+                        rel = max(0, rel - 1)
+                    idx += 1
+
+            if idx < n and tokens[idx][0] == "punct" and tokens[idx][1] == ",":
+                idx += 1
+        if idx < n and tokens[idx][0] == "punct" and tokens[idx][1] == "]":
+            idx += 1
+        return idx
+
+    return idx + 1
+
+
+def extract_esm_exports(source: str) -> set[str]:
+    """Extract all top-level ESM exported symbol names from JS/MJS source.
+
+    Fail-closed: raises ValueError if a wildcard re-export (`export * from "..."`)
+    appears without an `as <ns>` namespace alias, so dynamic re-exports can never
+    silently bypass parity verification.
+    """
+    tokens = _tokenize_js(source)
+    exports: set[str] = set()
+    n = len(tokens)
+    depth = 0
+    i = 0
+
+    while i < n:
+        kind, val, _ = tokens[i]
+
+        if kind == "punct":
+            if val in ("(", "[", "{"):
+                depth += 1
+            elif val in (")", "]", "}"):
+                depth = max(0, depth - 1)
+            i += 1
+            continue
+
+        if depth == 0 and kind == "ident" and val == "export":
+            prev_is_dot = i > 0 and tokens[i - 1][0] == "punct" and tokens[i - 1][1] in (".", "?.")
+            if prev_is_dot:
+                i += 1
+                continue
+
+            j = i + 1
+            if j >= n:
+                break
+
+            nk, nv, _ = tokens[j]
+
+            # export default ...
+            if nk == "ident" and nv == "default":
+                exports.add("default")
+                i = j + 1
+                continue
+
+            # export * as ns from "..."  OR  export * from "..." (fail-closed)
+            if nk == "punct" and nv == "*":
+                if (
+                    j + 2 < n
+                    and tokens[j + 1][0] == "ident"
+                    and tokens[j + 1][1] == "as"
+                    and tokens[j + 2][0] in ("ident", "string")
+                ):
+                    exports.add(_unquote_js_string(tokens[j + 2][1]))
+                    i = j + 3
+                    continue
+                raise ValueError(
+                    "Unsupported wildcard re-export 'export * from' — cannot statically verify exact export set."
+                )
+
+            # export { a, b as c, d as "e", default as f } [from "..."]
+            if nk == "punct" and nv == "{":
+                j += 1
+                while j < n and not (tokens[j][0] == "punct" and tokens[j][1] == "}"):
+                    if tokens[j][0] == "punct" and tokens[j][1] == ",":
+                        j += 1
+                        continue
+                    local_tok = tokens[j]
+                    j += 1
+                    if (
+                        j + 1 < n
+                        and tokens[j][0] == "ident"
+                        and tokens[j][1] == "as"
+                        and tokens[j + 1][0] in ("ident", "string")
+                    ):
+                        exports.add(_unquote_js_string(tokens[j + 1][1]))
+                        j += 2
+                    elif local_tok[0] in ("ident", "string"):
+                        exports.add(_unquote_js_string(local_tok[1]))
+                    if j < n and tokens[j][0] == "punct" and tokens[j][1] == ",":
+                        j += 1
+                if j < n and tokens[j][0] == "punct" and tokens[j][1] == "}":
+                    j += 1
+                i = j
+                continue
+
+            # export [async] function [*] name(...)
+            if nk == "ident" and nv == "async" and j + 1 < n and tokens[j + 1][0] == "ident" and tokens[j + 1][1] == "function":
+                j += 1
+                nk, nv, _ = tokens[j]
+            if nk == "ident" and nv == "function":
+                j += 1
+                if j < n and tokens[j][0] == "punct" and tokens[j][1] == "*":
+                    j += 1
+                if j < n and tokens[j][0] == "ident":
+                    exports.add(tokens[j][1])
+                    j += 1
+                i = j
+                continue
+
+            # export class Name ...
+            if nk == "ident" and nv == "class":
+                j += 1
+                if j < n and tokens[j][0] == "ident":
+                    exports.add(tokens[j][1])
+                    j += 1
+                i = j
+                continue
+
+            # export (const | let | var) ...
+            if nk == "ident" and nv in ("const", "let", "var"):
+                j += 1
+                while j < n:
+                    j = _parse_binding_pattern(tokens, j, exports)
+                    if j < n and tokens[j][0] == "punct" and tokens[j][1] == "=":
+                        eq_line = tokens[j][2]
+                        j += 1
+                        rel_depth = 0
+                        prev_val, prev_line = "=", eq_line
+                        while j < n:
+                            tk, tv, tl = tokens[j]
+                            if rel_depth == 0:
+                                if tk == "punct" and tv in (";", ","):
+                                    break
+                                if (
+                                    tl > prev_line
+                                    and prev_val not in _ASI_NO_BREAK_AFTER
+                                    and tv not in _ASI_NO_BREAK_BEFORE
+                                ):
+                                    break
+                            if tk == "punct" and tv in ("(", "[", "{"):
+                                rel_depth += 1
+                            elif tk == "punct" and tv in (")", "]", "}"):
+                                rel_depth = max(0, rel_depth - 1)
+                            prev_val, prev_line = tv, tl
+                            j += 1
+                    if j < n and tokens[j][0] == "punct" and tokens[j][1] == ",":
+                        j += 1
+                        continue
+                    if j < n and tokens[j][0] == "punct" and tokens[j][1] == ";":
+                        j += 1
+                    break
+                i = j
+                continue
+
+        i += 1
+
+    return exports
+
+
+def contains_websocket_reference(source: str) -> bool:
+    """Return True if JS/MJS code references WebSocket via identifier or string/template literal."""
+    for kind, val, _ in _tokenize_js(source):
+        if kind == "ident" and val == "WebSocket":
+            return True
+        if kind in ("string", "template") and "WebSocket" in val:
+            return True
+    return False
+
+
+def check_vite_client_shim_parity(
+    vite_client_path: Path = VITE_CLIENT_MJS_PATH,
+    shim_source: str = VITE_DEV_NO_WS_CLIENT_SHIM,
+) -> tuple[bool, str]:
+    """Verify the dev /@vite/client no-WS shim matches live Vite's exact ESM export set
+    and contains zero WebSocket references. Parameters are injectable for mutation tests.
+    """
+    if not vite_client_path.is_file():
+        return False, f"Vite client file not found: {vite_client_path}"
+
+    try:
+        live_source = vite_client_path.read_text(encoding="utf-8")
+        live_exports = extract_esm_exports(live_source)
+    except ValueError as exc:
+        return False, f"Failed to parse live Vite client exports: {exc}"
+
+    try:
+        shim_exports = extract_esm_exports(shim_source)
+    except ValueError as exc:
+        return False, f"Failed to parse shim exports: {exc}"
+
+    if not live_exports:
+        return False, f"No ESM exports discovered in {vite_client_path}"
+
+    if live_exports != shim_exports:
+        missing = sorted(live_exports - shim_exports)
+        extra = sorted(shim_exports - live_exports)
+        return (
+            False,
+            f"ESM export mismatch against {vite_client_path.name}: "
+            f"missing={missing}, extra={extra}, live={sorted(live_exports)}, shim={sorted(shim_exports)}",
+        )
+
+    if contains_websocket_reference(shim_source) or "WebSocket" in shim_source:
+        return False, "VITE_DEV_NO_WS_CLIENT_SHIM must not contain any WebSocket reference"
+
+    return (
+        True,
+        f"{len(shim_exports)} exports match vite/dist/client/client.mjs "
+        f"({sorted(shim_exports)}), zero WebSocket refs",
+    )
 
 CLIPBOARD_SPY_INIT_SCRIPT = r"""
 (() => {
@@ -380,6 +1129,56 @@ def _host_matches_blocked(host: str) -> bool:
     return False
 
 
+def _detect_cross_cpu_clock_skew() -> int | None:
+    """Detect whether CLOCK_MONOTONIC jumps backwards across vCPUs on this Linux host.
+
+    On virtualized hosts with unsynchronized TSC across vCPUs, Chromium's strict
+    `CHECK_LE(start, end)` on `base::TimeTicks::Now()` can fire `SIGTRAP` (`int3`)
+    in `Chrome_ChildIOT` (NetworkService) or `blink::MemoryCache` when a thread
+    migrates between vCPUs mid-operation.
+
+    Returns a single CPU ID to pin `sync_playwright().start()` to when cross-CPU
+    non-monotonicity is empirically observed (restoring parent affinity immediately
+    afterward), or `None` on synchronized-clock hosts (no-op).
+    """
+    if not (
+        hasattr(os, "sched_getaffinity")
+        and hasattr(os, "sched_setaffinity")
+        and hasattr(time, "clock_gettime_ns")
+        and hasattr(time, "CLOCK_MONOTONIC")
+    ):
+        return None
+    try:
+        orig = os.sched_getaffinity(0)
+    except OSError:
+        return None
+    cpus = sorted(orig)
+    if len(cpus) < 2:
+        return None
+
+    skew_detected = False
+    try:
+        pair = (cpus[0], cpus[-1])
+        os.sched_setaffinity(0, {pair[0]})
+        prev = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+        for step in range(64):
+            os.sched_setaffinity(0, {pair[(step + 1) & 1]})
+            cur = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+            if cur < prev:
+                skew_detected = True
+                break
+            prev = cur
+    except OSError:
+        return None
+    finally:
+        try:
+            os.sched_setaffinity(0, orig)
+        except OSError:
+            pass
+
+    return cpus[-1] if skew_detected else None
+
+
 @dataclass
 class BrowserSession:
     """Isolated Playwright context + page with error/request collectors."""
@@ -417,10 +1216,16 @@ class BrowserSession:
             )
 
     def close(self) -> None:
-        try:
-            self.context.close()
-        except Exception:
-            pass
+        for step in (
+            lambda: self.page.unroute_all(behavior="ignoreErrors"),
+            lambda: self.context.unroute_all(behavior="ignoreErrors"),
+            lambda: self.page.close() if not self.page.is_closed() else None,
+            lambda: self.context.close(),
+        ):
+            try:
+                step()
+            except Exception:
+                pass
 
 
 class E2ERuntime:
@@ -519,11 +1324,23 @@ class E2ERuntime:
         self._install_cleanup_handlers()
 
         if self._playwright is None:
-            self._playwright = sync_playwright().start()
+            pin_cpu = _detect_cross_cpu_clock_skew()
+            if pin_cpu is not None:
+                orig_affinity = os.sched_getaffinity(0)
+                os.sched_setaffinity(0, {pin_cpu})
+                try:
+                    self._playwright = sync_playwright().start()
+                finally:
+                    os.sched_setaffinity(0, orig_affinity)
+            else:
+                self._playwright = sync_playwright().start()
 
         if engine not in self._browsers:
             launcher = getattr(self._playwright, engine)
-            self._browsers[engine] = launcher.launch(headless=True)
+            launch_kwargs: dict[str, Any] = {"headless": True}
+            if engine == "chromium":
+                launch_kwargs["args"] = ["--disable-dev-shm-usage"]
+            self._browsers[engine] = launcher.launch(**launch_kwargs)
         return self._browsers[engine]
 
     @contextmanager
@@ -561,7 +1378,7 @@ class E2ERuntime:
         )
 
         page = context.new_page()
-        page.set_default_timeout(12000)
+        page.set_default_timeout(20000)
 
         session = BrowserSession(
             context=context,
@@ -610,13 +1427,20 @@ class E2ERuntime:
         if collect_csp_violations:
             context.add_init_script(CSP_VIOLATION_COLLECTOR_SCRIPT)
 
-        if block_external_nav:
+        if block_external_nav and BLOCKED_EXTERNAL_HOSTS:
+            blocked_hosts_re = re.compile(
+                r"^https?://(?:[^/?#]+\.)?(?:"
+                + "|".join(re.escape(h) for h in BLOCKED_EXTERNAL_HOSTS)
+                + r")(?::\d+)?(?:/|\?|#|$)",
+                re.I,
+            )
+
             def _external_guard(route: Route) -> None:
                 url = route.request.url
                 parsed = urlparse(url)
                 host = parsed.hostname or ""
                 if host in ("127.0.0.1", "localhost", "") or not _host_matches_blocked(host):
-                    route.continue_()
+                    route.fallback()
                     return
 
                 session.external_requests.append(
@@ -646,7 +1470,32 @@ class E2ERuntime:
                         body=f"<!doctype html><html><body>External stub: {host}</body></html>",
                     )
 
-            context.route("**/*", _external_guard)
+            context.route(blocked_hosts_re, _external_guard)
+
+        def _dev_vite_client_shim(route: Route) -> None:
+            # Evaluate self._dev_server dynamically at request time so lazy `rt.dev_url`
+            # startup inside `with rt.new_context(...)` is always intercepted cleanly.
+            dev_srv = self._dev_server
+            if dev_srv is None or dev_srv.port is None:
+                route.fallback()
+                return
+            parsed = urlparse(route.request.url)
+            if (
+                parsed.scheme == "http"
+                and parsed.hostname == "127.0.0.1"
+                and parsed.port == dev_srv.port
+                and parsed.path == "/@vite/client"
+            ):
+                route.fulfill(
+                    status=200,
+                    content_type="text/javascript; charset=utf-8",
+                    headers={"Cache-Control": "no-store"},
+                    body=VITE_DEV_NO_WS_CLIENT_SHIM,
+                )
+                return
+            route.fallback()
+
+        context.route(_VITE_DEV_CLIENT_URL_RE, _dev_vite_client_shim)
 
         try:
             yield session

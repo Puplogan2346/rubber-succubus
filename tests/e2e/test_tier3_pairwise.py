@@ -1,6 +1,6 @@
 """Tier 3 — Cross-Feature Pairwise Combinations.
 
-Verifies genuine interactions across feature boundaries (12 comprehensive pairwise tests):
+Verifies genuine interactions across feature boundaries (14 comprehensive pairwise tests):
 1. Deep-link through AgeGate -> exact target route unlock + reload persistence
 2. Direct /privacy, /terms, /2257 AgeGate bypass + GA4 <Analytics /> gated pre-confirmation
 3. Home scrolled >700px (`StickyBookCTA` visible) -> open `#mobile-menu` -> `elementFromPoint` hits `#mobile-menu`
@@ -13,6 +13,8 @@ Verifies genuine interactions across feature boundaries (12 comprehensive pairwi
 10. Connect Newsletter Mailchimp + WelcomeGift persistence past 5s (`page.clock.fast_forward(6000)`) + failure error alert
 11. `#mobile-menu` AND Gallery Lightbox keyboard Escape + Tab/Shift+Tab focus traps + return focus + body scroll lock
 12. Footer bottom-anchored on short desktop pages (`/privacy`, empty `/gallery`) + present on Checkout & CustomOrder + SPA legal navigation
+13. Manual clipboard failure fallback across Checkout, CustomOrder, and Connect on Chromium & WebKit
+14. Direct /privacy, /terms, /2257 AgeGate bypass + Plausible <Analytics /> gated pre-confirmation + live `netlify.toml` CSP (`script-src`/`connect-src`) + SPA dedup & malformed-domain guard
 """
 
 from __future__ import annotations
@@ -23,7 +25,8 @@ from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import Route, expect
 
-from tests.e2e.audits import audit_wcag_aa_contrast
+from tests.e2e import REPO_ROOT
+from tests.e2e.audits import audit_wcag_aa_contrast, get_netlify_global_headers
 from tests.e2e.harness import get_runtime
 from tests.e2e.helpers import (
     COPIED_TEXT_RE,
@@ -42,12 +45,14 @@ from tests.e2e.mocks import (
     GA4Mock,
     MailchimpMock,
     PaymentRedirectMock,
+    PlausibleMock,
+    install_csp_header_injector,
     install_site_content_override,
 )
 
 
 class TestTier3PairwiseCombinations(unittest.TestCase):
-    """Cross-feature pairwise verification suite (12 tests)."""
+    """Cross-feature pairwise verification suite (14 tests)."""
 
     def test_01_deep_link_through_age_gate_and_reload_persistence(self) -> None:
         rt = get_runtime()
@@ -838,6 +843,113 @@ class TestTier3PairwiseCombinations(unittest.TestCase):
                     expect(ta_con).to_be_visible()
                     self.assertIn("Manual copy test", ta_con.input_value())
                     s.assert_no_runtime_errors()
+
+    def test_14_legal_bypass_and_plausible_analytics_gated_by_age_gate_and_live_csp(self) -> None:
+        rt = get_runtime()
+        csp = get_netlify_global_headers(REPO_ROOT).get("Content-Security-Policy", "").strip()
+        self.assertTrue(csp, "Missing Content-Security-Policy in netlify.toml")
+
+        dev_url = rt.dev_url
+        dev_port = urlparse(dev_url).port
+        self.assertIsNotNone(dev_port, f"Unable to parse port from dev_url={dev_url!r}")
+        assert dev_port is not None
+
+        # (a) Valid plausibleDomain under live unmodified netlify.toml CSP
+        with rt.new_context(age_verified=False, collect_csp_violations=True) as s:
+            install_csp_header_injector(s.page, csp, externalize_vite_react_refresh_port=dev_port)
+            install_site_content_override(
+                s.page, {"integrations": {"plausibleDomain": "rubbersuccubus.com"}}
+            )
+            plausible = PlausibleMock().install(s.page)
+
+            # Legal bypass routes pre-confirmation: no dialog, no Plausible script/events, 0 CSP violations
+            for path in ("/privacy", "/terms", "/2257"):
+                goto_route(s.page, dev_url, path)
+                expect(s.page.get_by_role("dialog")).to_have_count(0)
+                wait_raf(s.page, 3)
+                self.assertEqual(
+                    s.page.locator('script[data-plausible-analytics="true"]').count(),
+                    0,
+                    f"Plausible script injected on pre-gate legal route {path}",
+                )
+                self.assertEqual(
+                    s.page.locator('script[src*="plausible.io"]').count(),
+                    0,
+                    f"Plausible src script injected on pre-gate legal route {path}",
+                )
+                self.assertEqual(s.csp_violations(), [], f"CSP violations on {path}: {s.csp_violations()}")
+
+            self.assertEqual(plausible.requests, [], f"Plausible fired on legal bypass routes: {plausible.requests}")
+            self.assertEqual(plausible.script_requests, [])
+            self.assertEqual(plausible.event_requests, [])
+
+            # Gated '/' pre-confirmation: dialog visible, 0 Plausible script/requests, 0 CSP violations
+            goto_route(s.page, dev_url, "/")
+            expect(s.page.get_by_role("dialog")).to_be_visible()
+            wait_raf(s.page, 4)
+            self.assertEqual(s.page.locator('script[data-plausible-analytics="true"]').count(), 0)
+            self.assertEqual(s.page.locator('script[src*="plausible.io"]').count(), 0)
+            self.assertEqual(plausible.requests, [], f"Plausible fired BEFORE AgeGate confirmation: {plausible.requests}")
+            self.assertEqual(s.csp_violations(), [], f"CSP violations on pre-gate /: {s.csp_violations()}")
+
+            # Post-18+ confirmation: script + /api/event beacon fire cleanly with 0 CSP violations
+            pass_age_gate(s.page)
+            s.page.wait_for_function(
+                "() => Boolean(window.__rsPlausibleScriptLoaded && window.__rsPlausibleEventOk)",
+                timeout=8000,
+            )
+            script_meta = s.page.evaluate(
+                """() => {
+                    const els = Array.from(document.querySelectorAll('script[data-plausible-analytics="true"]'));
+                    const first = els[0] || null;
+                    return {
+                        count: els.length,
+                        src: first ? first.getAttribute("src") : null,
+                        defer: first ? Boolean(first.defer) : false,
+                        dataDomain: first ? first.getAttribute("data-domain") : null,
+                        marker: first ? first.getAttribute("data-plausible-analytics") : null,
+                    };
+                }"""
+            )
+            self.assertEqual(script_meta["count"], 1, f"Expected 1 Plausible script tag: {script_meta}")
+            self.assertEqual(script_meta["src"], "https://plausible.io/js/script.js")
+            self.assertTrue(script_meta["defer"], f"Plausible script must set defer=true: {script_meta}")
+            self.assertEqual(script_meta["dataDomain"], "rubbersuccubus.com")
+            self.assertEqual(script_meta["marker"], "true")
+
+            self.assertEqual(plausible.script_requests, ["https://plausible.io/js/script.js"])
+            self.assertEqual(len(plausible.event_requests), 1, f"Expected 1 Plausible event beacon: {plausible.event_requests}")
+            self.assertEqual(plausible.event_requests[0]["method"], "POST")
+            self.assertEqual(plausible.event_requests[0]["url"], "https://plausible.io/api/event")
+            self.assertEqual(plausible.event_requests[0]["payload"]["d"], "rubbersuccubus.com")
+            self.assertEqual(plausible.event_requests[0]["payload"]["n"], "pageview")
+            self.assertEqual(
+                s.csp_violations(),
+                [],
+                f"Live netlify.toml CSP violated during Plausible script/event execution: {s.csp_violations()}",
+            )
+
+            # SPA navigation deduplication: navigating to /services keeps exactly 1 script tag & 1 script load
+            s.page.locator("nav").get_by_role("link", name=re.compile(r"^Services$", re.I)).first.click()
+            expect(s.page).to_have_url(re.compile(r"/services/?$"))
+            expect(s.page.get_by_role("heading", level=1, name=re.compile(r"Work with me", re.I))).to_be_visible()
+            wait_raf(s.page, 3)
+            self.assertEqual(s.page.locator('script[data-plausible-analytics="true"]').count(), 1)
+            self.assertEqual(len(plausible.script_requests), 1)
+            self.assertEqual(s.csp_violations(), [])
+            s.assert_no_runtime_errors()
+
+        # (b) Malformed plausibleDomain is suppressed even after 18+ confirmation
+        with rt.new_context(age_verified=True) as s:
+            install_site_content_override(
+                s.page, {"integrations": {"plausibleDomain": "https://rubbersuccubus.com/bad"}}
+            )
+            plausible_bad = PlausibleMock().install(s.page)
+            goto_route(s.page, dev_url, "/")
+            wait_raf(s.page, 4)
+            self.assertEqual(s.page.locator('script[data-plausible-analytics="true"]').count(), 0)
+            self.assertEqual(plausible_bad.requests, [], f"Malformed plausibleDomain fired requests: {plausible_bad.requests}")
+            s.assert_no_runtime_errors()
 
 
 if __name__ == "__main__":

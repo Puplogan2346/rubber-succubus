@@ -437,6 +437,78 @@ class GA4Mock:
         return self
 
 
+class PlausibleMock:
+    """Intercepts Plausible Analytics script.js and /api/event beacons to verify
+    AgeGate gating and live CSP compliance across both script-src and connect-src.
+    """
+
+    def __init__(self, *, emit_pageview: bool = True) -> None:
+        self.emit_pageview = emit_pageview
+        self.script_requests: list[str] = []
+        self.event_requests: list[dict[str, Any]] = []
+
+    @property
+    def requests(self) -> list[str]:
+        """All intercepted Plausible URLs (script + event) for parity with GA4Mock."""
+        return [*self.script_requests, *(req["url"] for req in self.event_requests)]
+
+    def install(self, page: Page) -> "PlausibleMock":
+        def _script_handler(route: Route) -> None:
+            self.script_requests.append(route.request.url)
+            if self.emit_pageview:
+                body = (
+                    "(() => {\n"
+                    "  window.__rsPlausibleScriptLoaded = true;\n"
+                    "  window.__rsPlausibleEventOk = false;\n"
+                    "  const el = document.querySelector('script[data-plausible-analytics=\"true\"]');\n"
+                    "  const domain = el ? (el.getAttribute('data-domain') || '') : '';\n"
+                    "  fetch('https://plausible.io/api/event', {\n"
+                    "    method: 'POST',\n"
+                    "    headers: { 'Content-Type': 'text/plain' },\n"
+                    "    body: JSON.stringify({ n: 'pageview', u: window.location.href, d: domain }),\n"
+                    "  })\n"
+                    "    .then((res) => { window.__rsPlausibleEventOk = res.ok; })\n"
+                    "    .catch((err) => { window.__rsPlausibleEventErr = String(err); });\n"
+                    "})();\n"
+                )
+            else:
+                body = "window.__rsPlausibleScriptLoaded = true;\n"
+            route.fulfill(
+                status=200,
+                content_type="text/javascript; charset=utf-8",
+                body=body,
+            )
+
+        def _event_handler(route: Route) -> None:
+            req = route.request
+            if req.method.upper() == "OPTIONS":
+                route.fulfill(status=204, headers=_CORS_HEADERS, body="")
+                return
+            raw_post = req.post_data or ""
+            parsed_payload: Any = raw_post
+            try:
+                parsed_payload = json.loads(raw_post)
+            except Exception:
+                pass
+            self.event_requests.append(
+                {
+                    "url": req.url,
+                    "method": req.method.upper(),
+                    "payload": parsed_payload,
+                }
+            )
+            route.fulfill(
+                status=202,
+                content_type="text/plain; charset=utf-8",
+                headers={"Access-Control-Allow-Origin": "*"},
+                body="ok",
+            )
+
+        page.route("https://plausible.io/js/script.js*", _script_handler)
+        page.route("https://plausible.io/api/event*", _event_handler)
+        return self
+
+
 class PaymentRedirectMock:
     """Intercepts external payment redirects (`buy.stripe.com` and non-Stripe processors)."""
 
@@ -480,25 +552,71 @@ class CalendarEmbedMock:
         return self
 
 
-def install_csp_header_injector(page: Page, csp_value: str) -> None:
+_VITE_REACT_REFRESH_PREAMBLE_RE = re.compile(
+    r'<script\s+type="module">(\s*import\s+\{\s*injectIntoGlobalHook\s*\}\s+from\s+"/@react-refresh";'
+    r"\s*injectIntoGlobalHook\(window\);"
+    r"\s*window\.\$RefreshReg\$\s*=\s*\(\)\s*=>\s*\{\};"
+    r"\s*window\.\$RefreshSig\$\s*=\s*\(\)\s*=>\s*\(type\)\s*=>\s*type;\s*)</script>"
+)
+
+
+def install_csp_header_injector(
+    page: Page,
+    csp_value: str,
+    *,
+    externalize_vite_react_refresh_port: int | None = None,
+) -> None:
     """Inject a parsed Content-Security-Policy header onto local HTML document responses.
 
-    Because `vite preview` does not apply `netlify.toml` response headers, injecting the
-    exact `netlify.toml` CSP onto document navigations lets Chromium enforce it live and
-    surface any real `securitypolicyviolation` events.
+    Uses `route.fallback()` for non-document requests so other page/context routes
+    (e.g. site-content overrides and the dev /@vite/client shim) continue to run.
+    When `externalize_vite_react_refresh_port` is provided for Vite dev CSP tests,
+    moves ONLY `@vitejs/plugin-react`'s exact 4-line dev preamble into a same-origin
+    module script while enforcing `csp_value` 100% verbatim without `'unsafe-inline'`.
     """
+    preamble_box = [""]
 
     def _handler(route: Route) -> None:
         if route.request.resource_type != "document":
-            route.continue_()
+            route.fallback()
             return
         response = route.fetch()
         headers = dict(response.headers)
         headers["content-security-policy"] = csp_value
+        body_bytes = response.body()
+        if (
+            externalize_vite_react_refresh_port is not None
+            and urlparse(route.request.url).port == externalize_vite_react_refresh_port
+        ):
+            html = body_bytes.decode("utf-8")
+            match = _VITE_REACT_REFRESH_PREAMBLE_RE.search(html)
+            if match:
+                preamble_box[0] = match.group(1)
+                html = (
+                    html[: match.start()]
+                    + '<script type="module" src="/@e2e-react-refresh-preamble.js"></script>'
+                    + html[match.end() :]
+                )
+                body_bytes = html.encode("utf-8")
+                headers.pop("content-length", None)
         route.fulfill(
             status=response.status,
             headers=headers,
-            body=response.body(),
+            body=body_bytes,
         )
 
     page.route("http://127.0.0.1:*/**", _handler)
+    if externalize_vite_react_refresh_port is not None:
+
+        def _preamble_handler(route: Route) -> None:
+            route.fulfill(
+                status=200,
+                content_type="text/javascript; charset=utf-8",
+                headers={"Cache-Control": "no-store"},
+                body=preamble_box[0],
+            )
+
+        page.route(
+            f"http://127.0.0.1:{externalize_vite_react_refresh_port}/@e2e-react-refresh-preamble.js",
+            _preamble_handler,
+        )
