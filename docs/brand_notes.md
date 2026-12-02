@@ -2,7 +2,7 @@
 
 ## Public identity
 
-Rubber Succubus uses the name Ginger Nut-Hunter and the X handle @Rubber_Succubus. The site describes the project as based in San Francisco. Its imagery and copy focus on rubber and latex for adults.
+Rubber Succubus uses the name Ginger Nut-Hunter and the X handle @Rubber_Succubus. The project focuses on custom rubber and latex photography and video for adults.
 
 ## Contact
 

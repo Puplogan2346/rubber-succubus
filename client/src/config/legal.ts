@@ -55,7 +55,7 @@ export const legalDocs: Record<"privacy" | "terms" | "compliance", LegalDoc> = {
         heading: "Third-party services",
         body: [
           "Form submissions are delivered through the configured form provider (such as Formspree) for contact and custom-order inquiries. Newsletter signups are handled by the configured mailing-list provider. Payments are handled entirely on the third-party payment processor's own hosted pages — this site never sees or stores payment card details. [REVIEW: name your actual adult-friendly payment processor and email provider once configured.]",
-          "If analytics are enabled, Google Analytics loads only after you confirm you are 18 or older and collects standard usage data (pages visited, referring platform, approximate location). No advertising identifiers are used, and analytics data is not shared beyond that service.",
+          "If analytics are enabled, they load only after you confirm you are 18 or older. Depending on configuration, this site may use privacy-friendly, cookieless Plausible Analytics (which measures aggregate page views and referrals without cookies or cross-site tracking) and/or Google Analytics (which collects standard usage data such as pages visited, referring platform, and approximate region). No advertising identifiers are used, and analytics data is not shared beyond the configured analytics service. [REVIEW: keep only the analytics provider(s) you actually enable.]",
           "Each of these services has its own privacy policy that governs the data you send it.",
         ],
       },

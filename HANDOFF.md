@@ -47,7 +47,7 @@ Alternative: skip Netlify entirely and use GitHub Pages — new repo → Setting
 ```bash
 git clone https://github.com/NEW_ACCOUNT/rubber-succubus.git
 cd rubber-succubus
-pnpm install     # needs Node 22+ (or 20.19+) and pnpm 10 (npm i -g pnpm)
+pnpm install     # needs Node >=22.12.0 (Node 22 LTS) and pnpm 10 (npm i -g pnpm)
 pnpm dev         # local dev server
 pnpm verify      # typecheck + unit tests + production build
 ```
@@ -57,10 +57,10 @@ To keep working with Claude Code on the new machine: install it (https://claude.
 
 ## What's already done (state as of this handoff)
 
-- Full structural overhaul: age gate across content routes (with `/privacy`, `/terms`, and `/2257` directly accessible for compliance review and GA4 loading only after 18+ confirmation), central content config, code-split routes, SEO/OG tags + share card, accessibility pass, working Netlify + manual GitHub Pages deploy configs
-- Engagement features: custom-order wizard (`/custom-order`), commissions status chip, How-It-Works timeline, announcement/countdown banner, testimonials, gallery with real-image pipeline + lightbox, "The Vault" teaser, themed days, marquee ticker, mobile book bar
-- Everything content-gated is OFF until you fill it in — see the README's config table
+- Full structural overhaul: age gate across content routes (with `/privacy`, `/terms`, and `/2257` directly accessible for compliance review and optional GA4 / cookieless Plausible Analytics loading only after 18+ confirmation), central content config (`client/src/config/site-content.json`), code-split routes, SEO/OG tags + share card, accessibility pass, working Netlify + manual GitHub Pages deploy configs
+- Engagement features: custom-order wizard (`/custom-order`), commissions status chip, How-It-Works timeline, announcement/countdown banner, testimonials, gallery with real-image pipeline + lightbox, "The Vault" teaser (unlocked to OnlyFans), themed days, marquee ticker, mobile book bar
+- "The Vault" teaser (`vault.url` → `https://onlyfans.com/rubber_succubus`) and four social links (OnlyFans, JustFor.Fans, X, Linktree) are already live; remaining optional sections (announcement banner, testimonials, welcome gift, gallery items, upcoming events, themed days, dormant platform stubs, and integrations like GA4 / Plausible) stay OFF until you populate them in `client/src/config/site-content.json` — see the README's config table
 
 ## What's still yours to do (unchanged)
 
-See the README "Launch status" checklist: approved portfolio media (strip EXIF/GPS metadata before adding photos to `client/public/gallery/`), any confirmed events or fixed prices, final legal notices, and optional integrations using adult-friendly payment and email providers instead of Stripe or Mailchimp.
+See the README "Launch status" checklist: approved portfolio media (strip EXIF/GPS metadata before adding photos to `client/public/gallery/`), any confirmed events or fixed prices, final legal notices, and optional integrations — including cookieless Plausible Analytics (`integrations.plausibleDomain`) or GA4 (`integrations.gaMeasurementId`), plus adult-friendly payment and email providers instead of Stripe or Mailchimp.
