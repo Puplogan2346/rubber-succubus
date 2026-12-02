@@ -1,9 +1,27 @@
 /**
  * Canonical schema, safety validators, and ID helpers for site-content.json.
- * Shared by config/site.ts, lib/githubContent.ts, pages/Admin.tsx, and unit tests.
+ * Shared by config/site.ts (types), lib/githubContent.ts, pages/Admin.tsx, and unit tests.
+ * Lightweight runtime URL/ID guards live in config/urlGuards.ts and are re-exported here.
  */
 
 import { isValidEmail } from "@/lib/validation";
+import {
+  CONTROL_CHARS,
+  isPlaceholder,
+  isSafeHref,
+  isSafeHttpUrl,
+  isValidFormspreeFormId,
+  isValidGaMeasurementId,
+  isValidPlausibleDomain,
+} from "./urlGuards";
+
+export {
+  isSafeHref,
+  isSafeHttpUrl,
+  isValidFormspreeFormId,
+  isValidGaMeasurementId,
+  isValidPlausibleDomain,
+};
 
 export const COMMISSIONS_STATUSES = ["open", "waitlist", "closed"] as const;
 export type CommissionsStatus = (typeof COMMISSIONS_STATUSES)[number];
@@ -140,10 +158,6 @@ export type ValidationResult =
   | { ok: true; data: SiteContent }
   | { ok: false; errors: string[] };
 
-const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
-const FORMSPREE_ID_RE = /^[A-Za-z0-9_-]+$/;
-const GA_MEASUREMENT_ID_RE = /^(?:G|GT|AW|DC)-[A-Z0-9]+$/i;
-const PLAUSIBLE_DOMAIN_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i;
 const SERVICE_ID_RE = /^[A-Za-z0-9_-]+$/;
 
 const ISO_DATE_RE =
@@ -174,76 +188,6 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   }
   const proto = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
-}
-
-function isPlaceholder(value: string): boolean {
-  return value.trim().startsWith("YOUR_");
-}
-
-/**
- * Returns true only for valid absolute http: or https: URLs free of ASCII
- * control characters. Blocks javascript:, data:, vbscript:, file:, //, etc.
- */
-export function isSafeHttpUrl(value: string): boolean {
-  if (CONTROL_CHARS.test(value)) return false;
-  const trimmed = value.trim();
-  if (!trimmed || !/^https?:\/\//i.test(trimmed)) return false;
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Returns true for either a safe http:/https: URL or a safe single-slash
- * internal route path (rejecting //, /\, whitespace, and control chars).
- */
-export function isSafeHref(value: string): boolean {
-  if (CONTROL_CHARS.test(value)) return false;
-  const trimmed = value.trim();
-  if (!trimmed) return false;
-  if (trimmed.startsWith("/")) {
-    return !trimmed.startsWith("//") && !trimmed.startsWith("/\\") && !/\s/.test(trimmed);
-  }
-  return isSafeHttpUrl(trimmed);
-}
-
-/**
- * Returns true only for a configured Formspree form ID (e.g. "xabcdefg"):
- * rejects control chars, empty values, "YOUR_" placeholders, full URLs,
- * path separators, whitespace, and query/fragment characters.
- */
-export function isValidFormspreeFormId(value: string | undefined): boolean {
-  if (typeof value !== "string" || CONTROL_CHARS.test(value)) return false;
-  const trimmed = value.trim();
-  if (!trimmed || isPlaceholder(trimmed)) return false;
-  return FORMSPREE_ID_RE.test(trimmed);
-}
-
-/**
- * Returns true only for a configured Google Analytics / Google Tag ID
- * (e.g. "G-XXXXXXXXXX", "GT-...", "AW-...", "DC-..."): rejects control
- * chars, empty values, "YOUR_" placeholders, and arbitrary strings.
- */
-export function isValidGaMeasurementId(value: string | undefined): boolean {
-  if (typeof value !== "string" || CONTROL_CHARS.test(value)) return false;
-  const trimmed = value.trim();
-  if (!trimmed || isPlaceholder(trimmed)) return false;
-  return GA_MEASUREMENT_ID_RE.test(trimmed);
-}
-
-/**
- * Returns true only for a configured Plausible Analytics domain hostname
- * (e.g. "rubbersuccubus.com"): rejects control chars, empty values, "YOUR_"
- * placeholders, URL schemes, paths, whitespace, and invalid hostnames.
- */
-export function isValidPlausibleDomain(value: string | undefined): boolean {
-  if (typeof value !== "string" || CONTROL_CHARS.test(value)) return false;
-  const trimmed = value.trim();
-  if (!trimmed || isPlaceholder(trimmed) || trimmed.length > 253) return false;
-  return PLAUSIBLE_DOMAIN_RE.test(trimmed);
 }
 
 /**
@@ -611,7 +555,7 @@ export function validateSiteContent(input: unknown): ValidationResult {
         !isValidIsoDate(targetDate)
       ) {
         errors.push(
-          "announcement.targetDate must be a valid ISO date (e.g. 2026-08-01T20:00:00-07:00)."
+          "announcement.targetDate must be a valid ISO date (e.g. 2026-08-01T20:00:00Z)."
         );
       }
       checkOptionalString(a, "linkText", "announcement", errors);

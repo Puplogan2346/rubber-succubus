@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { integrations } from "@/config/site";
-import { isValidGaMeasurementId, isValidPlausibleDomain } from "@/config/contentSchema";
+import { isValidGaMeasurementId, isValidPlausibleDomain } from "@/config/urlGuards";
 
 declare global {
   interface Window {

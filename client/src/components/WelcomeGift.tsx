@@ -5,14 +5,14 @@ import { Gift, ExternalLink, AlertCircle, Loader } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Magnetic from "@/components/Magnetic";
 import { brand, integrations, isConfigured, welcomeGift } from "@/config/site";
-import { isSafeHref, isSafeHttpUrl } from "@/config/contentSchema";
+import { isSafeHref, isSafeHttpUrl } from "@/config/urlGuards";
 import { notifyError, notifySuccess } from "@/lib/haptics";
 import { emailError } from "@/lib/validation";
 
 /**
  * Welcome-gift funnel: a free teaser unlocked by joining the mailing list —
  * captures visitors who aren't ready to subscribe to a paid platform yet.
- * Hidden until `welcomeGift.url` is set in site.ts. Signup goes through the
+ * Hidden until `welcomeGift.url` is set in site-content.json. Signup goes through the
  * same Mailchimp integration as the newsletter (mailto fallback while
  * unconfigured), then the gift link is revealed.
  */

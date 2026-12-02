@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_HOME_COPY, resolveHomeCopy } from "./Home";
-import { home, orderedSocialLinks, primarySocials } from "@/config/site";
+import { DEFAULT_HOME_COPY, resolveHomeCopy, shouldMountWelcomeGift } from "./Home";
+import { home, orderedSocialLinks, primarySocials, welcomeGift } from "@/config/site";
 
 describe("Home helpers and site-content funnel parity", () => {
   describe("resolveHomeCopy", () => {
@@ -72,6 +72,33 @@ describe("Home helpers and site-content funnel parity", () => {
 
     it("preserves primarySocials nav icon links unchanged", () => {
       expect(primarySocials.map((s) => s.name)).toEqual(["Twitter / X", "Email"]);
+    });
+  });
+
+  describe("shouldMountWelcomeGift", () => {
+    it("mounts WelcomeGift for safe external http(s) URLs and safe internal single-slash paths", () => {
+      expect(shouldMountWelcomeGift("https://example.com/welcome-gift")).toBe(true);
+      expect(shouldMountWelcomeGift("http://example.com/gift")).toBe(true);
+      expect(shouldMountWelcomeGift("/gallery")).toBe(true);
+      expect(shouldMountWelcomeGift("  https://example.com/gift  ")).toBe(true);
+      expect(shouldMountWelcomeGift("  /gallery  ")).toBe(true);
+    });
+
+    it("skips WelcomeGift for empty, malformed, unsafe-scheme, protocol-relative, and control-char URLs", () => {
+      for (const value of [
+        undefined,
+        "",
+        "   ",
+        "#",
+        "javascript:alert(1)",
+        "//evil.com",
+        "/\\evil.com",
+        "\r\nhttps://ok.com",
+        "/gallery\t",
+      ]) {
+        expect(shouldMountWelcomeGift(value), JSON.stringify(value)).toBe(false);
+      }
+      expect(shouldMountWelcomeGift(welcomeGift.url)).toBe(false);
     });
   });
 });

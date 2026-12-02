@@ -22,7 +22,7 @@ import PageWrapper, {
 } from "@/components/PageWrapper";
 import Footer from "@/components/Footer";
 import { brand, integrations } from "@/config/site";
-import { isValidFormspreeFormId } from "@/config/contentSchema";
+import { isValidFormspreeFormId } from "@/config/urlGuards";
 import { prefetchRoute } from "@/lib/routes";
 import { emailError, requiredText } from "@/lib/validation";
 import { notifyError, notifySuccess } from "@/lib/haptics";

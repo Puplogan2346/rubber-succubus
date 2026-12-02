@@ -403,10 +403,18 @@ function AdminEditor() {
       }
 
       const toSave = cloneContent(validation.data);
-      toSave.services = toSave.services.map((svc) => ({
-        ...svc,
-        includes: svc.includes.map((line) => line.trim()).filter(Boolean),
-      }));
+      toSave.services = toSave.services.map((svc) => {
+        const next = {
+          ...svc,
+          includes: svc.includes.map((line) => line.trim()).filter(Boolean),
+        };
+        if (next.audience !== undefined) {
+          const trimmedAudience = next.audience.trim();
+          if (trimmedAudience) next.audience = trimmedAudience;
+          else delete next.audience;
+        }
+        return next;
+      });
       if (toSave.commissions.note !== undefined) {
         const trimmedNote = toSave.commissions.note.trim();
         if (trimmedNote) toSave.commissions.note = trimmedNote;
@@ -553,7 +561,8 @@ function AdminEditor() {
                 <div className="space-y-2">
                   <p className="text-xs text-cream/60">
                     Everything, including integrations (Formspree, newsletter, payment links,
-                    calendar, GA4). Must stay valid JSON.
+                    calendar, GA4, and optional Plausible Analytics via plausibleDomain). Must stay
+                    valid JSON.
                   </p>
                   <textarea
                     aria-label="Raw site content JSON"
@@ -628,7 +637,7 @@ function AdminEditor() {
                     />
                     <Field
                       label="Countdown date (ISO, optional)"
-                      placeholder="2026-08-01T20:00:00-07:00"
+                      placeholder="2026-08-01T20:00:00Z"
                       value={content.announcement.targetDate ?? ""}
                       onChange={(v) =>
                         patch((c) => {

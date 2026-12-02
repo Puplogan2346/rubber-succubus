@@ -19,7 +19,7 @@ import PageWrapper, {
 } from "@/components/PageWrapper";
 import Footer from "@/components/Footer";
 import { brand, getService, integrations, isConfigured } from "@/config/site";
-import { isSafeHttpUrl } from "@/config/contentSchema";
+import { isSafeHttpUrl } from "@/config/urlGuards";
 import { prefetchRoute } from "@/lib/routes";
 import { emailError, requiredText } from "@/lib/validation";
 import { notifyError, notifySuccess, tapMedium } from "@/lib/haptics";

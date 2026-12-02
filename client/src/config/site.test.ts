@@ -59,9 +59,12 @@ describe("site config helpers", () => {
       });
     });
 
-    it("falls back to open for unknown or missing status", () => {
+    it("falls back to open for unknown, missing, or Object.prototype status keys", () => {
       expect(normalizeCommissions(undefined)).toEqual({ status: "open" });
       expect(normalizeCommissions({ status: "paused" })).toEqual({ status: "open" });
+      expect(normalizeCommissions({ status: "toString" })).toEqual({ status: "open" });
+      expect(normalizeCommissions({ status: "constructor" })).toEqual({ status: "open" });
+      expect(normalizeCommissions({ status: "__proto__" })).toEqual({ status: "open" });
       expect(normalizeCommissions({ status: 123, note: "Still kept" })).toEqual({
         status: "open",
         note: "Still kept",

@@ -8,7 +8,7 @@ import Footer from "@/components/Footer";
 import Magnetic from "@/components/Magnetic";
 import TiltCard from "@/components/TiltCard";
 import { galleryItems } from "@/config/site";
-import { isSafeHref, isSafeHttpUrl } from "@/config/contentSchema";
+import { isSafeHref, isSafeHttpUrl } from "@/config/urlGuards";
 import { prefetchRoute } from "@/lib/routes";
 import StickyBookCTA from "@/components/StickyBookCTA";
 import { usePageMeta } from "@/hooks/usePageMeta";

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { isAgeGateExempt, normalizePathname, routeImports } from "./routes";
+import { isAgeGateExempt, normalizePathname, resolvePrefetchKey, routeImports } from "./routes";
 
 describe("routes helpers", () => {
   describe("normalizePathname", () => {
@@ -93,6 +93,77 @@ describe("routes helpers", () => {
       ]) {
         expect(() => fresh.prefetchRoute(protoKey)).not.toThrow();
       }
+    });
+
+    it("registers /checkout/:serviceId loader resolving to the Checkout page module", async () => {
+      expect(typeof routeImports["/checkout/:serviceId"]).toBe("function");
+      const mod = (await routeImports["/checkout/:serviceId"]()) as { default?: unknown };
+      expect(typeof mod.default).toBe("function");
+    });
+
+    it("deduplicates /checkout/:serviceId prefetches across distinct service IDs", async () => {
+      const fresh = await import("./routes");
+      const checkoutSpy = vi
+        .spyOn(fresh.routeImports, "/checkout/:serviceId")
+        .mockResolvedValue({});
+
+      fresh.prefetchRoute("/checkout/photography");
+      fresh.prefetchRoute("/checkout/videography/");
+      fresh.prefetchRoute("/checkout/social-content?ref=services#cta");
+
+      expect(checkoutSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("retries /checkout/:serviceId prefetch after a failed load", async () => {
+      const fresh = await import("./routes");
+      const checkoutSpy = vi
+        .spyOn(fresh.routeImports, "/checkout/:serviceId")
+        .mockRejectedValueOnce(new Error("offline"))
+        .mockResolvedValueOnce({});
+
+      fresh.prefetchRoute("/checkout/photography");
+      await Promise.resolve();
+      await Promise.resolve();
+
+      fresh.prefetchRoute("/checkout/videography");
+      expect(checkoutSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not prefetch bare /checkout, nested /checkout/a/b, or prefix lookalikes", async () => {
+      const fresh = await import("./routes");
+      const checkoutSpy = vi
+        .spyOn(fresh.routeImports, "/checkout/:serviceId")
+        .mockResolvedValue({});
+
+      fresh.prefetchRoute("/checkout");
+      fresh.prefetchRoute("/checkout/");
+      fresh.prefetchRoute("/checkout/a/b");
+      fresh.prefetchRoute("/checkout-other");
+
+      expect(checkoutSpy).toHaveBeenCalledTimes(0);
+    });
+  });
+
+  describe("resolvePrefetchKey", () => {
+    it("maps single-segment /checkout/:serviceId variants to the shared route key", () => {
+      expect(resolvePrefetchKey("/checkout/photography")).toBe("/checkout/:serviceId");
+      expect(resolvePrefetchKey("/checkout/photography/")).toBe("/checkout/:serviceId");
+      expect(resolvePrefetchKey("/checkout/photography//")).toBe("/checkout/:serviceId");
+      expect(resolvePrefetchKey("/checkout/custom-order?ref=card#form")).toBe(
+        "/checkout/:serviceId"
+      );
+      expect(resolvePrefetchKey("/services/")).toBe("/services");
+    });
+
+    it("returns undefined for bare /checkout, multi-segment checkout paths, unknown routes, and prototype keys", () => {
+      expect(resolvePrefetchKey("/checkout")).toBeUndefined();
+      expect(resolvePrefetchKey("/checkout/")).toBeUndefined();
+      expect(resolvePrefetchKey("/checkout/a/b")).toBeUndefined();
+      expect(resolvePrefetchKey("/checkout-extra")).toBeUndefined();
+      expect(resolvePrefetchKey("/unknown")).toBeUndefined();
+      expect(resolvePrefetchKey("/admin")).toBeUndefined();
+      expect(resolvePrefetchKey("toString")).toBeUndefined();
+      expect(resolvePrefetchKey("__proto__")).toBeUndefined();
     });
   });
 });

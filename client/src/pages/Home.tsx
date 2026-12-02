@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { m } from "framer-motion";
@@ -10,10 +11,29 @@ import VaultTeaser from "@/components/VaultTeaser";
 import StickyBookCTA from "@/components/StickyBookCTA";
 import Magnetic from "@/components/Magnetic";
 import TiltCard from "@/components/TiltCard";
-import WelcomeGift from "@/components/WelcomeGift";
-import { brand, home, testimonials, type HomeContent } from "@/config/site";
+import { brand, home, testimonials, welcomeGift, type HomeContent } from "@/config/site";
+import { isSafeHref } from "@/config/urlGuards";
 import { prefetchRoute } from "@/lib/routes";
 import { usePageMeta } from "@/hooks/usePageMeta";
+
+const EXPLORE_ITEMS = [
+  { title: "Services", desc: "Photography, video, custom orders", icon: Camera, path: "/services" },
+  { title: "Gallery", desc: "Photos and video", icon: Film, path: "/gallery" },
+  { title: "FAQ", desc: "Quotes and booking", icon: HelpCircle, path: "/faq" },
+  { title: "Events", desc: "Shoots, collabs, appearances", icon: Calendar, path: "/events" },
+  { title: "Connect", desc: "My links and email", icon: Link2, path: "/connect" },
+] as const;
+
+export function shouldMountWelcomeGift(url: string | undefined): boolean {
+  return typeof url === "string" && isSafeHref(url);
+}
+
+const loadWelcomeGift = () => import("@/components/WelcomeGift");
+const WelcomeGift = lazy(loadWelcomeGift);
+const hasWelcomeGift = shouldMountWelcomeGift(welcomeGift.url);
+if (hasWelcomeGift) {
+  void loadWelcomeGift().catch(() => {});
+}
 
 export const DEFAULT_HOME_COPY = {
   heroSubtitle: "Ginger Nut-Hunter",
@@ -39,14 +59,6 @@ export default function Home() {
   usePageMeta();
 
   const homeCopy = resolveHomeCopy(home);
-
-  const exploreItems = [
-    { title: "Services", desc: "Photography, video, custom orders", icon: Camera, path: "/services" },
-    { title: "Gallery", desc: "Photos and video", icon: Film, path: "/gallery" },
-    { title: "FAQ", desc: "Quotes and booking", icon: HelpCircle, path: "/faq" },
-    { title: "Events", desc: "Shoots, collabs, appearances", icon: Calendar, path: "/events" },
-    { title: "Connect", desc: "My links and email", icon: Link2, path: "/connect" },
-  ];
 
   return (
     <div className="min-h-screen flex flex-col bg-black text-cream relative">
@@ -208,7 +220,7 @@ export default function Home() {
             </m.div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-5">
-              {exploreItems.map((item, i) => (
+              {EXPLORE_ITEMS.map((item, i) => (
                 <m.div
                   key={item.path}
                   initial={{ opacity: 0, y: 20 }}
@@ -268,7 +280,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Testimonials Section — hidden until entries exist in site.ts */}
+        {/* Testimonials Section — hidden until entries exist in site-content.json */}
         {testimonials.length > 0 && (
           <section className="py-20 px-6 border-t border-red-900/15 bg-gradient-to-b from-black to-red-950/3">
             <div className="max-w-5xl mx-auto">
@@ -311,11 +323,15 @@ export default function Home() {
           </section>
         )}
 
-        {/* The Vault — hidden until vault.url is set in site.ts */}
+        {/* The Vault — hidden until vault.url is set in site-content.json */}
         <VaultTeaser />
 
-        {/* Welcome gift funnel — hidden until welcomeGift.url is set in site.ts */}
-        <WelcomeGift />
+        {/* Welcome gift funnel — hidden until welcomeGift.url is set in site-content.json */}
+        {hasWelcomeGift && (
+          <Suspense fallback={<div aria-busy="true" hidden />}>
+            <WelcomeGift />
+          </Suspense>
+        )}
 
         {/* Newsletter Section */}
         <section className="py-20 px-6 border-t border-red-900/15 bg-gradient-to-b from-black to-red-950/3">

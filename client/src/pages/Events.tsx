@@ -5,7 +5,7 @@ import Magnetic from "@/components/Magnetic";
 import PageWrapper from "@/components/PageWrapper";
 import Footer from "@/components/Footer";
 import { brand, integrations, isConfigured, themedDays, upcomingEvents } from "@/config/site";
-import { isSafeHref, isSafeHttpUrl } from "@/config/contentSchema";
+import { isSafeHref, isSafeHttpUrl } from "@/config/urlGuards";
 import { prefetchRoute } from "@/lib/routes";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
@@ -35,7 +35,7 @@ export default function Events() {
             </p>
           </m.div>
 
-          {/* Themed days — hidden until entries exist in site.ts */}
+          {/* Themed days — hidden until entries exist in site-content.json */}
           {themedDays.length > 0 && (
             <m.div
               initial={{ opacity: 0, y: 15 }}

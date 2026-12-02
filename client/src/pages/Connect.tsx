@@ -16,7 +16,7 @@ import { m } from "framer-motion";
 import PageWrapper, { copyTextToClipboard, type MailtoDraft } from "@/components/PageWrapper";
 import Footer from "@/components/Footer";
 import { brand, integrations, isConfigured, orderedSocialLinks, welcomeGift } from "@/config/site";
-import { isSafeHref, isSafeHttpUrl, isValidFormspreeFormId } from "@/config/contentSchema";
+import { isSafeHref, isSafeHttpUrl, isValidFormspreeFormId } from "@/config/urlGuards";
 import { emailError, requiredText } from "@/lib/validation";
 import { notifyError, notifySuccess } from "@/lib/haptics";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -676,7 +676,7 @@ export default function Connect() {
                     <CheckCircle aria-hidden="true" className="w-5 h-5 flex-shrink-0" />
                     <span className="text-sm">Check your inbox for subscription details.</span>
                   </div>
-                  {/* Welcome gift unlock — shown once welcomeGift.url is set in site.ts */}
+                  {/* Welcome gift unlock — shown once welcomeGift.url is set in site-content.json */}
                   {hasWelcomeGift && (
                     <div className="mt-3">
                       {isExternalGift ? (

@@ -4,20 +4,50 @@ import { ArrowRight } from "lucide-react";
 import { AnimatePresence, m } from "framer-motion";
 import { prefetchRoute } from "@/lib/routes";
 
+const MOBILE_QUERY = "(max-width: 767.98px)";
+
 /**
  * Mobile-only booking bar that slides in after the visitor scrolls past the
  * hero. Mounted on browse pages (Home, Gallery) — the funnel pages already
  * have their own CTAs.
  */
 export default function StickyBookCTA() {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia(MOBILE_QUERY).matches
+      : false
+  );
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
+    const mql = window.matchMedia(MOBILE_QUERY);
+    const onChange = (event: MediaQueryListEvent) => {
+      setIsMobile(event.matches);
+    };
+    setIsMobile(mql.matches);
+    if (typeof mql.addEventListener === "function") {
+      mql.addEventListener("change", onChange);
+      return () => mql.removeEventListener("change", onChange);
+    }
+    mql.addListener(onChange);
+    return () => mql.removeListener(onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!isMobile) {
+      setVisible(false);
+      return;
+    }
     const onScroll = () => setVisible(window.scrollY > 600);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [isMobile]);
+
+  if (!isMobile) return null;
 
   return (
     <AnimatePresence>

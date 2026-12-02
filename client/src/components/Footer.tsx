@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Capacitor } from "@capacitor/core";
 import { brand } from "@/config/site";
-import { isSafeHttpUrl } from "@/config/contentSchema";
+import { isSafeHttpUrl } from "@/config/urlGuards";
 import { prefetchRoute } from "@/lib/routes";
 
 const footerLinks = [

@@ -2,7 +2,6 @@ import { lazy, Suspense } from "react";
 import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { ThemeProvider } from "./contexts/ThemeContext";
 import AgeGate from "./components/AgeGate";
 import Analytics from "./components/Analytics";
 import CursorGlow from "./components/CursorGlow";
@@ -70,15 +69,11 @@ function AppContent() {
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="dark"
-      >
-        <LazyMotion features={domAnimation} strict>
-          <MotionConfig reducedMotion="user">
-            <AppContent />
-          </MotionConfig>
-        </LazyMotion>
-      </ThemeProvider>
+      <LazyMotion features={domAnimation} strict>
+        <MotionConfig reducedMotion="user">
+          <AppContent />
+        </MotionConfig>
+      </LazyMotion>
     </ErrorBoundary>
   );
 }

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { m, useReducedMotion } from "framer-motion";
 import { brand } from "@/config/site";
 import { notifySuccess } from "@/lib/haptics";
+import { prefetchRoute } from "@/lib/routes";
 
 const STORAGE_KEY = "rs-age-verified";
 
@@ -44,6 +45,12 @@ export default function AgeGate({
     }
     notifySuccess();
     setVerified(true);
+  };
+
+  const warmCurrentRoute = () => {
+    if (typeof window !== "undefined") {
+      prefetchRoute(window.location.pathname);
+    }
   };
 
   if (verified) {
@@ -148,6 +155,8 @@ export default function AgeGate({
         >
           <Button
             onClick={handleEnter}
+            onMouseEnter={warmCurrentRoute}
+            onFocus={warmCurrentRoute}
             data-haptic="none"
             className="btn-sheen min-h-11 h-auto whitespace-normal bg-red-700 hover:bg-red-600 text-white px-5 py-3 text-sm font-semibold shadow-lg shadow-red-900/40 transition-all hover:shadow-red-800/50"
           >

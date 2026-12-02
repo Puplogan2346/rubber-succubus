@@ -68,7 +68,7 @@ describe("contentSchema", () => {
 
     it("isValidIsoDate accepts valid ISO dates/times and rejects traps and rollovers", () => {
       expect(isValidIsoDate("2026-08-01")).toBe(true);
-      expect(isValidIsoDate("2026-08-01T20:00:00-07:00")).toBe(true);
+      expect(isValidIsoDate("2026-08-01T20:00:00+02:00")).toBe(true);
       expect(isValidIsoDate("2026-08-01T20:00:00Z")).toBe(true);
       expect(isValidIsoDate("2026-08-01T20:00:00")).toBe(true);
       expect(isValidIsoDate("2026-08-01T20:00")).toBe(true);
@@ -288,7 +288,7 @@ describe("contentSchema", () => {
       const ok = cloneValid();
       ok.announcement = {
         message: "New rubber set dropping",
-        targetDate: "2026-08-01T20:00:00-07:00",
+        targetDate: "2026-08-01T20:00:00Z",
         linkText: "Explore",
         linkHref: "/connect",
       };

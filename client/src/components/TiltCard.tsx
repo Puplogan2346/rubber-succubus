@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { subscribePointerMotion } from "@/lib/pointerMotion";
 
@@ -24,6 +24,7 @@ export default function TiltCard({
   maxTilt = 5,
   className,
   children,
+  onMouseEnter: userOnMouseEnter,
   onMouseMove: userOnMouseMove,
   onMouseLeave: userOnMouseLeave,
   ...rest
@@ -31,6 +32,27 @@ export default function TiltCard({
   const ref = useRef<HTMLElement | null>(null);
   const raf = useRef(0);
   const enabledRef = useRef(false);
+  const lastPosRef = useRef({ x: 0, y: 0 });
+  const rectRef = useRef<DOMRect | null>(null);
+  const invalidationAttachedRef = useRef(false);
+
+  const invalidateRect = useCallback(() => {
+    rectRef.current = null;
+  }, []);
+
+  const attachInvalidation = useCallback(() => {
+    if (invalidationAttachedRef.current) return;
+    invalidationAttachedRef.current = true;
+    window.addEventListener("scroll", invalidateRect, { passive: true });
+    window.addEventListener("resize", invalidateRect, { passive: true });
+  }, [invalidateRect]);
+
+  const detachInvalidation = useCallback(() => {
+    if (!invalidationAttachedRef.current) return;
+    invalidationAttachedRef.current = false;
+    window.removeEventListener("scroll", invalidateRect);
+    window.removeEventListener("resize", invalidateRect);
+  }, [invalidateRect]);
 
   useEffect(() => {
     const unsubscribe = subscribePointerMotion((enabled) => {
@@ -40,6 +62,8 @@ export default function TiltCard({
           cancelAnimationFrame(raf.current);
           raf.current = 0;
         }
+        detachInvalidation();
+        rectRef.current = null;
         if (ref.current) ref.current.style.transform = "";
       }
     });
@@ -50,24 +74,42 @@ export default function TiltCard({
         cancelAnimationFrame(raf.current);
         raf.current = 0;
       }
+      detachInvalidation();
+      rectRef.current = null;
     };
-  }, []);
+  }, [detachInvalidation]);
+
+  const handleMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
+    userOnMouseEnter?.(e);
+    const el = ref.current;
+    if (!el || !enabledRef.current) return;
+    rectRef.current = el.getBoundingClientRect();
+    attachInvalidation();
+  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     userOnMouseMove?.(e);
     const el = ref.current;
     if (!el || !enabledRef.current) return;
-    const { clientX, clientY } = e;
-    if (raf.current) cancelAnimationFrame(raf.current);
+    lastPosRef.current.x = e.clientX;
+    lastPosRef.current.y = e.clientY;
+    if (raf.current) return;
     raf.current = requestAnimationFrame(() => {
       raf.current = 0;
-      const rect = el.getBoundingClientRect();
+      const target = ref.current;
+      if (!target || !enabledRef.current) return;
+      let rect = rectRef.current;
+      if (!rect) {
+        rect = target.getBoundingClientRect();
+        rectRef.current = rect;
+        attachInvalidation();
+      }
       if (rect.width === 0 || rect.height === 0) return;
-      const px = (clientX - rect.left) / rect.width;
-      const py = (clientY - rect.top) / rect.height;
-      el.style.transform = `perspective(800px) rotateX(${((0.5 - py) * maxTilt).toFixed(2)}deg) rotateY(${((px - 0.5) * maxTilt).toFixed(2)}deg)`;
-      el.style.setProperty("--shine-x", `${(px * 100).toFixed(1)}%`);
-      el.style.setProperty("--shine-y", `${(py * 100).toFixed(1)}%`);
+      const px = (lastPosRef.current.x - rect.left) / rect.width;
+      const py = (lastPosRef.current.y - rect.top) / rect.height;
+      target.style.transform = `perspective(800px) rotateX(${((0.5 - py) * maxTilt).toFixed(2)}deg) rotateY(${((px - 0.5) * maxTilt).toFixed(2)}deg)`;
+      target.style.setProperty("--shine-x", `${(px * 100).toFixed(1)}%`);
+      target.style.setProperty("--shine-y", `${(py * 100).toFixed(1)}%`);
     });
   };
 
@@ -77,6 +119,8 @@ export default function TiltCard({
       cancelAnimationFrame(raf.current);
       raf.current = 0;
     }
+    detachInvalidation();
+    rectRef.current = null;
     const el = ref.current;
     if (el) el.style.transform = "";
   };
@@ -86,6 +130,7 @@ export default function TiltCard({
     <Comp
       ref={ref}
       {...rest}
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={cn("tilt-card tilt-shine relative", className)}

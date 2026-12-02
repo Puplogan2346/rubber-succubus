@@ -1,7 +1,13 @@
 import { m } from "framer-motion";
 import { Lock, ExternalLink } from "lucide-react";
 import { vault } from "@/config/site";
-import { isSafeHttpUrl } from "@/config/contentSchema";
+import { isSafeHttpUrl } from "@/config/urlGuards";
+
+export const DEFAULT_VAULT_LABEL = "Unlock the Vault";
+
+export function getVaultLabel(label: string | undefined): string {
+  return label?.trim() || DEFAULT_VAULT_LABEL;
+}
 
 const TEASER_TILES = [
   "from-red-950/60 via-red-900/20 to-black",
@@ -12,11 +18,12 @@ const TEASER_TILES = [
 
 /**
  * "The Vault" — blurred locked tiles teasing exclusive content, linking to the
- * paid platform. Hidden until `vault.url` is set in site.ts.
+ * paid platform. Hidden until `vault.url` is set in site-content.json.
  */
 export default function VaultTeaser() {
   const vaultUrl = vault.url.trim();
-  if (!vaultUrl || !isSafeHttpUrl(vaultUrl)) return null;
+  if (!vaultUrl || !isSafeHttpUrl(vault.url)) return null;
+  const vaultLabel = getVaultLabel(vault.label);
 
   return (
     <section className="py-20 px-6 border-t border-red-900/15">
@@ -65,10 +72,10 @@ export default function VaultTeaser() {
             href={vaultUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center gap-2 btn-sheen bg-red-700 hover:bg-red-600 text-white px-8 py-3 uppercase tracking-wider font-semibold transition-colors motion-safe:transition-[transform,background-color] motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] rounded-sm"
+            className="inline-flex min-h-11 items-center justify-center gap-2 btn-sheen bg-red-700 hover:bg-red-600 text-white px-8 py-3 uppercase tracking-wider font-semibold transition-colors motion-safe:transition-[transform,background-color] motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           >
             <Lock aria-hidden="true" className="w-4 h-4" />
-            {vault.label}
+            {vaultLabel}
             <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" />
           </a>
         </m.div>

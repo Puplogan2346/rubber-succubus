@@ -21,7 +21,7 @@
 import { Camera, Film, Heart, Mail, Smartphone, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import content from "./site-content.json";
-import { COMMISSIONS_STATUSES, isSafeHttpUrl } from "./contentSchema";
+import { isSafeHttpUrl } from "./urlGuards";
 import type { BrandContent, CommissionsStatus, HomeContent, SiteContent } from "./contentSchema";
 
 export type { CommissionsStatus, HomeContent };
@@ -53,14 +53,19 @@ export const home: HomeContent | undefined = rawContent.home;
 // Shown as a live-status chip in the navigation and adapts the Services CTAs.
 // "open" → green dot + "Commissions open"; "waitlist" → amber; "closed" → red.
 
-const VALID_COMMISSION_STATUSES = new Set<string>(COMMISSIONS_STATUSES);
+const VALID_COMMISSION_STATUSES: Readonly<Record<CommissionsStatus, true>> = {
+  open: true,
+  waitlist: true,
+  closed: true,
+};
 
 /** Safely normalizes commissions status (falling back to "open") and preserves optional note. */
 export function normalizeCommissions(
   raw: { status?: unknown; note?: unknown } | undefined
 ): { status: CommissionsStatus; note?: string } {
   const status: CommissionsStatus =
-    typeof raw?.status === "string" && VALID_COMMISSION_STATUSES.has(raw.status)
+    typeof raw?.status === "string" &&
+    Object.prototype.hasOwnProperty.call(VALID_COMMISSION_STATUSES, raw.status)
       ? (raw.status as CommissionsStatus)
       : "open";
   const note =
@@ -275,7 +280,7 @@ export const primarySocials: SocialLink[] = getPrimarySocials(socialLinks, brand
 // ─── ANNOUNCEMENT BANNER ──────────────────────────────────────────────────────
 // Set `message` to show a slim banner under the navigation on every page —
 // e.g. a content drop, live session, or event. Leave it "" to hide the banner.
-// Add `targetDate` (ISO string, e.g. "2026-08-01T20:00:00-07:00") for a live
+// Add `targetDate` (ISO string, e.g. "2026-08-01T20:00:00Z") for a live
 // countdown next to the message; it disappears once the date passes.
 
 export interface Announcement {

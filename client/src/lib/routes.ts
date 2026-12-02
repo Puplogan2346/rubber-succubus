@@ -26,12 +26,16 @@ export function isAgeGateExempt(path: string): boolean {
   return AGE_GATE_EXEMPT_PATHS.has(normalizePathname(path).toLowerCase());
 }
 
+const CHECKOUT_PREFIX = "/checkout/";
+const CHECKOUT_ROUTE_KEY = "/checkout/:serviceId";
+
 export const routeImports: Record<string, () => Promise<unknown>> = {
   "/": () => import("@/pages/Home"),
   "/services": () => import("@/pages/Services"),
   "/gallery": () => import("@/pages/Gallery"),
   "/faq": () => import("@/pages/FAQ"),
   "/connect": () => import("@/pages/Connect"),
+  [CHECKOUT_ROUTE_KEY]: () => import("@/pages/Checkout"),
   "/custom-order": () => import("@/pages/CustomOrder"),
   "/events": () => import("@/pages/Events"),
   "/privacy": () => import("@/pages/Legal"),
@@ -39,18 +43,34 @@ export const routeImports: Record<string, () => Promise<unknown>> = {
   "/2257": () => import("@/pages/Legal"),
 };
 
+/**
+ * Resolve any route path (including dynamic `/checkout/:serviceId` links) to
+ * its shared `routeImports` / deduplication key, or `undefined` if unknown.
+ */
+export function resolvePrefetchKey(path: string): string | undefined {
+  const normalized = normalizePathname(path);
+  if (Object.prototype.hasOwnProperty.call(routeImports, normalized)) {
+    return normalized;
+  }
+  if (normalized.startsWith(CHECKOUT_PREFIX)) {
+    const serviceId = normalized.slice(CHECKOUT_PREFIX.length);
+    if (serviceId.length > 0 && !serviceId.includes("/")) {
+      return CHECKOUT_ROUTE_KEY;
+    }
+  }
+  return undefined;
+}
+
 const prefetched = new Set<string>();
 
 /** Warm the code chunk for a route path; safe to call repeatedly. */
 export function prefetchRoute(path: string) {
-  const normalized = normalizePathname(path);
-  const load = Object.prototype.hasOwnProperty.call(routeImports, normalized)
-    ? routeImports[normalized]
-    : undefined;
-  if (!load || prefetched.has(normalized)) return;
-  prefetched.add(normalized);
+  const key = resolvePrefetchKey(path);
+  if (!key || prefetched.has(key)) return;
+  const load = routeImports[key];
+  prefetched.add(key);
   load().catch(() => {
     // Fetch failed (offline, etc.) — allow a retry on the next hover.
-    prefetched.delete(normalized);
+    prefetched.delete(key);
   });
 }
