@@ -8,7 +8,9 @@ import { tickerWords } from "@/config/site";
  * prefers-reduced-motion users.
  */
 export default function Ticker() {
-  const sequence = [...tickerWords, ...tickerWords, ...tickerWords];
+  const words = tickerWords.filter((word) => word.trim().length > 0);
+  if (!words.length) return null;
+  const sequence = [...words, ...words, ...words];
 
   return (
     <div

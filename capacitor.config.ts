@@ -8,7 +8,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
  * shows up in the app without rebuilding it in Xcode.
  *
  * `allowNavigation` is deliberately limited to the site's own hosts:
- * navigation to any other host (Stripe payment links, socials, OnlyFans,
+ * navigation to any other host (external payment links, socials, OnlyFans,
  * mailto:) opens in Safari/Mail instead of inside the app.
  */
 const config: CapacitorConfig = {

@@ -11,7 +11,11 @@ import { usePageMeta } from "@/hooks/usePageMeta";
  */
 export default function Legal({ doc }: { doc: LegalDocKey }) {
   const page = legalDocs[doc];
-  usePageMeta({ title: page.title, description: page.description });
+  usePageMeta({
+    title: page.title,
+    description: page.description,
+    noindex: !legalReviewed,
+  });
 
   return (
     <PageWrapper>
@@ -28,7 +32,7 @@ export default function Legal({ doc }: { doc: LegalDocKey }) {
             </h1>
             <div className="garnet-rule max-w-[50px] mb-6" />
             {legalReviewed && (
-              <p className="text-xs uppercase tracking-widest text-cream/35">
+              <p className="text-xs uppercase tracking-widest text-cream/55">
                 Last updated: {page.lastUpdated}
               </p>
             )}

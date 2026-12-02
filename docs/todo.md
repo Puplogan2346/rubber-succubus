@@ -27,17 +27,22 @@
 - [x] Test all form flows end-to-end (production build successful)
 
 ## Funnel & Legal Round (2026-07, PR #8)
-- [x] Funnel-ordered social links (priority field in site.ts; live-first then
-      priority — OnlyFans jumps to the top the moment `live: true`)
-- [x] Welcome-gift email funnel (components/WelcomeGift.tsx on Home + unlock in
-      Connect newsletter success) — activate by setting `welcomeGift.url` in site.ts
-- [x] Draft legal pages at /privacy, /terms, /2257 (content in config/legal.ts,
-      linked from the footer)
-- [ ] OWNER: replace [bracketed] placeholders in config/legal.ts, review the
-      text (ideally with a lawyer), then set `legalReviewed = true`
-- [ ] OWNER: set `welcomeGift.url` to the free teaser location to switch the
-      funnel on
-- [ ] OWNER: set `integrations.gaMeasurementId` for analytics; tag bio links
-      with ?utm_source=twitter / telegram / linktree
+- [x] Funnel-ordered social links (`priority` field in `client/src/config/site-content.json`;
+      live-first then ascending priority — OnlyFans at `priority: 1` and JustFor.Fans
+      at `priority: 2` are live, and `vault.url` is unlocked to OnlyFans)
+- [x] Welcome-gift email funnel (`client/src/components/WelcomeGift.tsx` on Home +
+      unlock in Connect newsletter success) — activate by setting `welcomeGift.url`
+      in `client/src/config/site-content.json`
+- [x] Draft legal pages at `/privacy`, `/terms`, `/2257` (content in
+      `client/src/config/legal.ts`, linked from the footer)
+- [ ] OWNER: replace `[BRACKETED]` placeholders in `client/src/config/legal.ts`,
+      review the text (ideally with a lawyer), then set `legalReviewed = true`
+- [ ] OWNER: set `welcomeGift.url` to the free teaser URL (and optionally set an
+      adult-friendly newsletter endpoint in `integrations.mailchimpActionUrl`,
+      updating `netlify.toml` CSP if non-Mailchimp) to switch the funnel on
+- [ ] OWNER: set `integrations.plausibleDomain` (optional, cookieless) and/or
+      `integrations.gaMeasurementId` (GA4) in `client/src/config/site-content.json`
+      for post-age-gate analytics; tag bio links with `?utm_source=twitter` /
+      `telegram` / `linktree` / `recon`
 - [ ] After legal pages are finalized: add /privacy and /terms to
       client/public/sitemap.xml
