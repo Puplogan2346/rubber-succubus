@@ -766,7 +766,6 @@ class TestTier2SecurityConfigBoundary(unittest.TestCase):
             "/og.png": {"public", "max-age=86400", "stale-while-revalidate=604800"},
             "/favicon.svg": {"public", "max-age=86400", "stale-while-revalidate=604800"},
             "/apple-touch-icon.png": {"public", "max-age=86400", "stale-while-revalidate=604800"},
-            "/gallery/*": {"public", "max-age=86400", "stale-while-revalidate=604800"},
             "/robots.txt": {"public", "max-age=3600"},
             "/sitemap.xml": {"public", "max-age=3600"},
         }
@@ -784,6 +783,66 @@ class TestTier2SecurityConfigBoundary(unittest.TestCase):
                     expected_tokens,
                     f"Unexpected Cache-Control directives for {path_key!r}: {vals[0]!r}",
                 )
+
+        # Regression guard: /gallery/* must NOT carry a Cache-Control rule because
+        # Netlify's trailing splat matches the /gallery SPA HTML route (and SPA-rewritten
+        # /gallery/* paths). Simulate Netlify's @netlify/headers-parser forRegExp rules
+        # across every SPA HTML route so no rule ever caches HTML with non-zero max-age.
+        self.assertNotIn(
+            "/gallery/*",
+            cache_by_path,
+            "netlify.toml must not define Cache-Control for '/gallery/*' (collides with /gallery SPA route)",
+        )
+
+        def _netlify_for_regex(for_path: str) -> re.Pattern[str]:
+            parts = [p.rstrip() for p in for_path.split("/") if p.rstrip()]
+            converted: list[str] = []
+            for part in parts:
+                if part.startswith(":"):
+                    converted.append("([^/]+)")
+                elif part == "*":
+                    converted.append("?(.*)")
+                elif "*" in part:
+                    converted.append("(.*)".join(re.escape(seg) for seg in part.split("*")))
+                else:
+                    converted.append(re.escape(part))
+            pattern = "/".join(converted)
+            return re.compile(rf"^/{pattern}/?$", re.IGNORECASE)
+
+        spa_html_paths = (
+            "/",
+            "/index.html",
+            "/services",
+            "/services/",
+            "/gallery",
+            "/gallery/",
+            "/gallery/nonexistent",
+            "/gallery/sample.webp",
+            "/faq",
+            "/connect",
+            "/checkout/photography",
+            "/custom-order",
+            "/events",
+            "/admin",
+            "/privacy",
+            "/terms",
+            "/2257",
+            "/404",
+        )
+        revalidating_tokens = {"public", "max-age=0", "must-revalidate"}
+        for spa_path in spa_html_paths:
+            for block in cfg.get("headers", []):
+                for_pat = str(block.get("for", ""))
+                if not _netlify_for_regex(for_pat).match(spa_path):
+                    continue
+                for hdr_name, hdr_val in (block.get("values", {}) or {}).items():
+                    if hdr_name.lower() == "cache-control":
+                        actual_tokens = {t.strip().lower() for t in str(hdr_val).split(",") if t.strip()}
+                        self.assertEqual(
+                            actual_tokens,
+                            revalidating_tokens,
+                            f"Header rule {for_pat!r} caches SPA HTML route {spa_path!r} with {hdr_val!r}",
+                        )
 
         # Global /* security headers must remain intact and NOT declare Cache-Control
         self.assertNotIn(

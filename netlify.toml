@@ -58,10 +58,9 @@
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 
-[[headers]]
-  for = "/gallery/*"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+# Intentionally omit /gallery/* here: Netlify's splat matches the /gallery SPA
+# HTML route (and SPA-rewritten /gallery/* paths), while Netlify already caches
+# real static uploads under client/public/gallery/ at the Edge CDN automatically.
 
 # Crawler metadata — cache 1h.
 [[headers]]
