@@ -10,24 +10,44 @@ export default function ScrollProgress() {
 
   useEffect(() => {
     let raf = 0;
+    let maxScroll = 0;
+
+    const measure = () => {
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    };
+
     const update = () => {
       raf = 0;
       const el = ref.current;
       if (!el) return;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+      const progress = maxScroll > 0 ? Math.min(Math.max(window.scrollY, 0) / maxScroll, 1) : 0;
       el.style.transform = `scaleX(${progress.toFixed(4)})`;
     };
+
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
 
+    const onResize = () => {
+      measure();
+      schedule();
+    };
+
+    measure();
     update();
+
+    let ro: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(onResize);
+      ro.observe(document.documentElement);
+    }
+
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
+      ro?.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", onResize);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);

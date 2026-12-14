@@ -36,7 +36,7 @@
 2. **Teaser content** — SFW previews that drive to paid content
 3. **SEO-optimized blog** — fetish lifestyle posts, gear reviews
 4. **Referral/affiliate program** — fans earn for bringing new subscribers
-5. **Event appearances** — Folsom, IML, Dore Alley, Pride
+5. **Event appearances** — fetish weekends, gear nights, Pride, conventions
 6. **Collaboration features** — joint content with other creators
 7. **Content calendar with themed days** — e.g., "Mask Monday", "Rubber Friday"
 
@@ -59,7 +59,7 @@
 ### MEDIUM PRIORITY (Growth)
 6. **Themed content days** — "Mask Monday", "Rubber Friday", "Gimp Sunday"
 7. **Collaboration section** — showcase collabs, tag other creators
-8. **Event appearances** — Folsom, IML, Dore Alley, local events
+8. **Event appearances** — fetish weekends, gear nights, Pride, conventions
 9. **Blog/journal** — gear reviews, lifestyle posts, behind-the-scenes
 10. **Merch teaser** — "Coming soon" section for branded items
 
@@ -81,19 +81,27 @@ GW Content).
 - **robots.txt + sitemap.xml** submitted to Search Console → implemented (`client/public/`)
 - **Structured data**: WebSite + Person JSON-LD site-wide (index.html), FAQPage
   JSON-LD on /faq (rich-result eligible) → implemented
-- **Analytics on the funnel**: GA4 with UTM-tagged bio links (?utm_source=twitter
-  / telegram / linktree) to see which platform converts → implemented, activates
-  once `integrations.gaMeasurementId` is set in site.ts
+- **Analytics on the funnel**: GA4 and/or cookieless Plausible Analytics with
+  UTM-tagged bio links (`?utm_source=twitter` / `telegram` / `linktree` / `recon`)
+  to see which platform converts → implemented, activates after 18+ age-gate
+  confirmation once `integrations.gaMeasurementId` and/or
+  `integrations.plausibleDomain` is set in `client/src/config/site-content.json`
 - **Privacy trust signals**: Referrer-Policy header so outbound clicks don't leak
   the visitor's referring page; X-Frame-Options / nosniff hardening → netlify.toml
 - **Speed**: immutable caching for hashed assets, hero image preload for LCP
 
 ### Recommendations that need owner decisions (not implemented)
 1. **Link priority**: guides consistently order links by desired action — paid
-   platform first, "welcome gift" second, alt platforms third, tip jar last.
-   When OnlyFans/Throne go live in site.ts, order `socialLinks` that way.
+   platforms first, "welcome gift" second, alt platforms third, wishlist/tip jar
+   last. `client/src/config/site-content.json` already places OnlyFans (`priority: 1`)
+   and JustFor.Fans (`priority: 2`) live at the top (with `vault.url` unlocked to
+   OnlyFans); keep this priority ordering as dormant stubs (Fansly, Recon, ManyVids,
+   Clips4Sale, Throne Wishlist, etc.) are flipped to `live: true`.
 2. **Email capture** converts 5–10% of visitors who aren't ready to subscribe —
-   already built; activate by setting the Mailchimp URL.
+   already built; activate by setting `integrations.mailchimpActionUrl` in
+   `client/src/config/site-content.json` using an adult-friendly email provider
+   (Mailchimp's AUP prohibits sexually explicit content; add any non-Mailchimp
+   form origin to `connect-src` and `form-action` in `netlify.toml`).
 3. **2257 compliance statement + privacy/terms pages** are standard trust
    signals on adult creator sites; needs real legal copy from the owner.
 4. **Welcome-gift funnel**: a free teaser set behind the email signup is the

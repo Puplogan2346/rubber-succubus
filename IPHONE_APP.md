@@ -19,7 +19,7 @@ It is not for the App Store (adult content will not pass review).
 ## 1. Build & install (on your Mac)
 
 Prerequisites: a Mac with [Xcode 16+](https://apps.apple.com/us/app/xcode/id497799835)
-installed, plus Node and pnpm (same setup you use for the website — see README).
+installed, plus Node `>=22.12.0` (Node 22 LTS) and `pnpm` 10 (same setup you use for the website — see README).
 
 ```bash
 git clone https://github.com/puplogan2346/rubber-succubus.git
@@ -75,8 +75,11 @@ not exist on the public website). First use asks for a GitHub token:
 Then edit away — commissions status, prices, FAQ, events, announcement
 banner, testimonials, vault link, socials. **Save & publish** commits to
 `main`; the site (and app) show the change after the ~1–2 minute deploy.
-The *Raw JSON* tab exposes everything else (Formspree/Mailchimp/Stripe/calendar
-integration IDs).
+The *Raw JSON* tab exposes everything else, including the `integrations`
+section (Formspree, adult-friendly newsletter endpoint in `mailchimpActionUrl`,
+adult-friendly hosted payment URLs in `stripePaymentLinks`, Google Calendar,
+GA4 `gaMeasurementId`, and optional cookieless Plausible Analytics
+`plausibleDomain`).
 
 Notes:
 

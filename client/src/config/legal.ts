@@ -3,9 +3,17 @@
  *
  * Every [BRACKETED] value needs replacing with your real details, and the
  * whole text deserves a read-through (ideally by a lawyer familiar with
- * adult-content businesses) before you rely on it. While `reviewed` is
- * false, each page shows a small draft notice; flip it to true once you've
+ * adult-content businesses) before you rely on it. While `legalReviewed` is
+ * false, Legal.tsx hides this draft text, shows an "under review" notice, and
+ * emits a `noindex` robots tag; flip `legalReviewed` to true once you've
  * finalized the copy.
+ *
+ * ADULT-CONTENT PROCESSOR WARNING: Stripe and Mailchimp prohibit sexually
+ * explicit adult services under their Terms of Service / Acceptable Use
+ * Policies and can freeze funds or terminate accounts. Verify adult-friendly
+ * payment processors (e.g., CCBill, Epoch, Segpay, Paxum, Cosmo Payment, or
+ * creator platforms like OnlyFans / JustFor.Fans) and adult-friendly email
+ * providers before configuring integrations or publishing final legal copy.
  */
 
 import { brand } from "./site";
@@ -46,15 +54,15 @@ export const legalDocs: Record<"privacy" | "terms" | "compliance", LegalDoc> = {
       {
         heading: "Third-party services",
         body: [
-          "Form submissions are delivered through Formspree (contact and custom-order forms). Newsletter signups go to Mailchimp. Payments are handled entirely by Stripe on Stripe's own pages — this site never sees or stores card details.",
-          "If analytics are enabled, Google Analytics collects standard usage data (pages visited, referring platform, approximate location). No advertising identifiers are used, and analytics data is not shared beyond that service.",
+          "Form submissions are delivered through the configured form provider (such as Formspree) for contact and custom-order inquiries. Newsletter signups are handled by the configured mailing-list provider. Payments are handled entirely on the third-party payment processor's own hosted pages — this site never sees or stores payment card details. [REVIEW: name your actual adult-friendly payment processor and email provider once configured.]",
+          "If analytics are enabled, they load only after you confirm you are 18 or older. Depending on configuration, this site may use privacy-friendly, cookieless Plausible Analytics (which measures aggregate page views and referrals without cookies or cross-site tracking) and/or Google Analytics (which collects standard usage data such as pages visited, referring platform, and approximate region). No advertising identifiers are used, and analytics data is not shared beyond the configured analytics service. [REVIEW: keep only the analytics provider(s) you actually enable.]",
           "Each of these services has its own privacy policy that governs the data you send it.",
         ],
       },
       {
         heading: "Discretion",
         body: [
-          "Outbound links are configured so your browser does not tell the destination which page you came from. Client work and correspondence are never shared without explicit written permission.",
+          "This site sends a strict no-referrer policy so your browser does not tell external sites you came from here when you follow outbound links. Client work and correspondence are never shared without explicit written permission.",
         ],
       },
       {
@@ -90,8 +98,8 @@ export const legalDocs: Record<"privacy" | "terms" | "compliance", LegalDoc> = {
       {
         heading: "Custom orders & bookings",
         body: [
-          "Custom work is commissioned as described at the time of booking: a 50% deposit reserves your slot, with the balance due before final delivery. Standard turnaround is 2–3 weeks unless agreed otherwise; up to 2 rounds of revisions are included.",
-          "Deposits on commissioned work are non-refundable once production has begun. [REVIEW: confirm your actual refund/cancellation policy.]",
+          "Custom work is priced and commissioned on a quote-by-quote basis. Before you book, we agree in writing on the scope, delivery timeline, included revisions, payment method, and any deposit required to reserve your slot. Payments are processed through the third-party payment processor specified in your quote.",
+          "Any deposits on commissioned work are non-refundable once production has begun. [REVIEW: confirm your actual refund/cancellation policy.]",
           "All custom work stays within the boundaries discussed during consultation. Requests may be declined at the creator's sole discretion, before or during a project, with any unearned payment returned.",
         ],
       },
@@ -116,7 +124,7 @@ export const legalDocs: Record<"privacy" | "terms" | "compliance", LegalDoc> = {
       {
         heading: "Governing law",
         body: [
-          "These terms are governed by the laws of the State of [STATE — likely California], without regard to conflict-of-law rules. [REVIEW with a lawyer.]",
+          "These terms are governed by the laws of the State of [STATE], without regard to conflict-of-law rules. [REVIEW with a lawyer.]",
         ],
       },
       {

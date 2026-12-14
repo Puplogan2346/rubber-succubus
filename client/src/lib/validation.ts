@@ -3,7 +3,7 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function isValidEmail(value: string): boolean {
-  return EMAIL_PATTERN.test(value);
+  return EMAIL_PATTERN.test(value.trim());
 }
 
 /** Returns an error message for an email field, or undefined if valid. */

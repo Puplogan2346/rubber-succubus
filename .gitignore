@@ -2,3 +2,7 @@ node_modules/
 dist/
 .manus-logs/
 .DS_Store
+.agents/
+.env*
+__pycache__/
+*.pyc

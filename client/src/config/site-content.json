@@ -3,23 +3,33 @@
     "name": "Rubber Succubus",
     "handle": "@Rubber_Succubus",
     "email": "rubbersuccubusbiz@gmail.com",
-    "location": "San Francisco",
+    "location": "",
     "url": "https://rubbersuccubus.com",
-    "tagline": "Rubber and latex photos and video. Based in San Francisco.",
-    "description": "Rubber Succubus. Custom rubber and latex photos and video in San Francisco. 18+ only.",
+    "tagline": "Custom rubber and latex photos and video.",
+    "description": "Rubber Succubus. Custom rubber and latex photos and video. 18+ only.",
     "twitterUrl": "https://x.com/rubber_succubus",
     "responseTime": "I usually reply within 48 hours"
   },
   "commissions": {
     "status": "open"
   },
+  "home": {
+    "heroSubtitle": "Ginger Nut-Hunter",
+    "heroTagline": "Just a ginger with an eye for a good nut.",
+    "aboutHeading": "Behind the Mask",
+    "aboutBody": [
+      "I shoot custom rubber and latex photos and video.",
+      "Have a look in mind or want to shoot together? Send me your idea."
+    ]
+  },
   "tickerWords": ["Rubber", "Latex", "Shine", "Custom", "Obsidian", "Bespoke"],
   "services": [
     {
       "id": "photography",
       "title": "Photography",
+      "audience": "For Fans & Creators",
       "checkoutTitle": "Photography Session",
-      "description": "Want a set in your favorite rubber? We can plan the look, location, and shots together.",
+      "description": "Custom rubber and latex photo sets — solo fetish sets, gear showcases, or studio shoots planned from outfit to finish.",
       "checkoutDescription": "A custom rubber or latex photo shoot",
       "price": "Quote on request",
       "checkoutPrice": "Quote on request",
@@ -34,8 +44,9 @@
     {
       "id": "videography",
       "title": "Videography",
+      "audience": "For Fans & Creators",
       "checkoutTitle": "Videography Package",
-      "description": "I shoot and edit rubber and latex videos. Tell me the look you're after and where the video will go.",
+      "description": "Custom rubber and latex clips or full-length fetish shoots — lit and edited for OnlyFans, JustFor.Fans, Fansly, or private delivery.",
       "checkoutDescription": "A video shot and edited for your project",
       "price": "Quote on request",
       "checkoutPrice": "Quote on request",
@@ -50,32 +61,34 @@
     {
       "id": "social-content",
       "title": "Social Media Content",
+      "audience": "For Creators & Collabs",
       "checkoutTitle": "Social Media Content",
-      "description": "Photos and clips for Instagram, TikTok, X, or wherever you post.",
-      "checkoutDescription": "Photos and clips for your feed",
+      "description": "Teaser photos, gloss clips, and collab packs tailored for X, Bluesky, OnlyFans, JustFor.Fans, and Fansly.",
+      "checkoutDescription": "Teaser photos and clips for adult & fetish platforms",
       "price": "Quote on request",
       "checkoutPrice": "Quote on request",
       "emoji": "📱",
       "includes": [
-        "How many posts or clips",
-        "Look and feel",
-        "Posting schedule",
-        "Captions & hashtags"
+        "SFW teaser sets & promo clips",
+        "Collab shoot & cross-promo planning",
+        "Platform-ready crops & aspect ratios",
+        "Captions & release tags"
       ]
     },
     {
       "id": "custom-order",
       "title": "Custom Orders",
+      "audience": "For Fans & Collectors",
       "checkoutTitle": "Custom Order",
-      "description": "Got something specific in mind? Tell me what you want, what your limits are, and when you need it.",
-      "checkoutDescription": "A custom request for photos, video, or something else",
+      "description": "Custom rubber clips, worn gear requests, and bespoke fetish concepts. Pick your gear style, share your boundaries, and tell me your budget.",
+      "checkoutDescription": "A custom request for rubber photos, video, or bespoke gear concepts",
       "price": "Quote on request",
       "checkoutPrice": "Quote on request",
       "emoji": "✨",
       "includes": [
-        "Boundaries",
+        "Gear style & boundaries agreed upfront",
         "Turnaround time",
-        "Payment terms",
+        "Adult-friendly payment terms",
         "Revisions included"
       ]
     }
@@ -119,10 +132,10 @@
   ],
   "upcomingEvents": [
     {
-      "title": "[Event Name]",
+      "title": "[Event / Appearance]",
       "date": "[Date TBD]",
       "time": "[Time TBD]",
-      "location": "San Francisco, CA",
+      "location": "[Location TBD]",
       "description": "Details coming soon. Follow socials for announcements.",
       "link": "#",
       "live": false
@@ -131,13 +144,13 @@
       "title": "[Shoot / Collab]",
       "date": "[Date TBD]",
       "time": "[Time TBD]",
-      "location": "San Francisco, CA",
-      "description": "Collaborative session details to be announced.",
+      "location": "[Location TBD]",
+      "description": "Collaborative rubber & latex session details to be announced.",
       "link": "#",
       "live": false
     },
     {
-      "title": "[Pop-up / Appearance]",
+      "title": "[Fetish Weekend / Gear Night]",
       "date": "[Date TBD]",
       "time": "[Time TBD]",
       "location": "[Venue TBD]",
@@ -159,6 +172,7 @@
   ],
   "socialLinks": [
     { "name": "OnlyFans", "handle": "@rubber_succubus", "url": "https://onlyfans.com/rubber_succubus", "emoji": "🔞", "live": true, "priority": 1 },
+    { "name": "JustFor.Fans", "handle": "rubber_succubus", "url": "https://justfor.fans/rubber_succubus", "emoji": "🖤", "live": true, "priority": 2 },
     {
       "name": "Twitter / X",
       "handle": "@Rubber_Succubus",
@@ -166,23 +180,26 @@
       "emoji": "𝕏",
       "live": true,
       "primary": true,
-      "priority": 2
+      "priority": 3
     },
-    { "name": "JustFor.Fans", "handle": "rubber_succubus", "url": "https://justfor.fans/rubber_succubus", "emoji": "🖤", "live": true, "priority": 3 },
-    { "name": "Telegram", "handle": "@Rubber_Succubus", "url": "https://t.me/rubber_succubus", "emoji": "✈️", "live": false, "priority": 3 },
-    { "name": "Linktree", "handle": "Rubber_SuccubusOfficial", "url": "https://linktr.ee/Rubber_SuccubusOfficial", "emoji": "🔗", "live": true, "priority": 0 },
-    { "name": "Instagram", "handle": "[Coming soon]", "url": "#", "emoji": "📷", "live": false, "priority": 5 },
-    { "name": "FetLife", "handle": "[Coming soon]", "url": "#", "emoji": "🖤", "live": false, "priority": 6 },
-    { "name": "Reddit", "handle": "[Coming soon]", "url": "#", "emoji": "🤖", "live": false, "priority": 7 },
+    { "name": "Linktree", "handle": "Rubber_SuccubusOfficial", "url": "https://linktr.ee/Rubber_SuccubusOfficial", "emoji": "🔗", "live": true, "priority": 4 },
+    { "name": "Fansly", "handle": "[Coming soon]", "url": "#", "emoji": "🔥", "live": false, "priority": 5 },
+    { "name": "Recon", "handle": "[Coming soon]", "url": "#", "emoji": "🐾", "live": false, "priority": 6 },
+    { "name": "Telegram", "handle": "@Rubber_Succubus", "url": "https://t.me/rubber_succubus", "emoji": "✈️", "live": false, "priority": 7 },
     { "name": "Bluesky", "handle": "[Coming soon]", "url": "#", "emoji": "🦋", "live": false, "priority": 8 },
-    { "name": "Throne Wishlist", "handle": "[Coming soon]", "url": "#", "emoji": "👑", "live": false, "priority": 9 }
+    { "name": "ManyVids", "handle": "[Coming soon]", "url": "#", "emoji": "🎬", "live": false, "priority": 9 },
+    { "name": "Clips4Sale", "handle": "[Coming soon]", "url": "#", "emoji": "🎞️", "live": false, "priority": 10 },
+    { "name": "Throne Wishlist", "handle": "[Coming soon]", "url": "#", "emoji": "👑", "live": false, "priority": 11 },
+    { "name": "FetLife", "handle": "[Coming soon]", "url": "#", "emoji": "🖤", "live": false, "priority": 12 },
+    { "name": "Reddit", "handle": "[Coming soon]", "url": "#", "emoji": "🤖", "live": false, "priority": 13 },
+    { "name": "Instagram", "handle": "[Coming soon]", "url": "#", "emoji": "📷", "live": false, "priority": 14 }
   ],
   "announcement": {
     "message": ""
   },
   "testimonials": [],
   "vault": {
-    "url": "",
+    "url": "https://onlyfans.com/rubber_succubus",
     "label": "Unlock everything"
   },
   "welcomeGift": {
@@ -201,6 +218,7 @@
       "custom-order": "YOUR_STRIPE_PAYMENT_LINK_CUSTOM"
     },
     "googleCalendarEmbedSrc": "YOUR_GOOGLE_CALENDAR_EMBED_SRC",
-    "gaMeasurementId": "YOUR_GA4_MEASUREMENT_ID"
+    "gaMeasurementId": "YOUR_GA4_MEASUREMENT_ID",
+    "plausibleDomain": ""
   }
 }

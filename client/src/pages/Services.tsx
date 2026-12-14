@@ -5,7 +5,8 @@ import { m } from "framer-motion";
 import PageWrapper from "@/components/PageWrapper";
 import Footer from "@/components/Footer";
 import TiltCard from "@/components/TiltCard";
-import { commissions, services } from "@/config/site";
+import { commissions, services, type CommissionsStatus } from "@/config/site";
+import { prefetchRoute } from "@/lib/routes";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 const PROCESS_STEPS = [
@@ -23,12 +24,34 @@ const PROCESS_STEPS = [
   },
 ];
 
+export function getServiceCta(
+  status: CommissionsStatus,
+  service: { id: string; title: string }
+): { label: string; ariaLabel: string } {
+  if (status === "waitlist") {
+    return {
+      label: "Join waitlist",
+      ariaLabel: `Join waitlist for ${service.title}`,
+    };
+  }
+  if (status === "closed") {
+    return {
+      label: "Inquire for future openings",
+      ariaLabel: `Inquire for future openings for ${service.title}`,
+    };
+  }
+  const isCustom = service.id === "custom-order";
+  return isCustom
+    ? { label: "Tell me your idea", ariaLabel: "Tell me about your custom order" }
+    : { label: "Get a quote", ariaLabel: `Get a quote for ${service.title}` };
+}
+
 export default function Services() {
   usePageMeta({ title: "Services", description: "Book a shoot or request custom photos and video from Rubber Succubus." });
 
   return (
     <PageWrapper>
-      <div className="px-4 pb-16 sm:px-6 sm:pb-20">
+      <div className="flex-1 px-4 pb-16 sm:px-6 sm:pb-20">
         <div className="max-w-6xl mx-auto">
           <m.header
             initial={{ opacity: 0, y: 12 }}
@@ -36,7 +59,7 @@ export default function Services() {
             className="pt-8 mb-8 sm:pt-12 sm:mb-12"
           >
             <h1 className="heading-shine text-4xl md:text-5xl font-serif italic mb-4">Work with me</h1>
-            <div className="garnet-rule max-w-[50px] mb-5" />
+            <div aria-hidden="true" className="garnet-rule max-w-[50px] mb-5" />
             <p className="text-cream/75 max-w-xl text-base md:text-lg leading-relaxed">
               Got a shoot in mind? I make photos, videos, and custom sets. Tell me what you want to see.
             </p>
@@ -52,12 +75,18 @@ export default function Services() {
             {services.map((service) => {
               const isCustom = service.id === "custom-order";
               const path = isCustom ? "/custom-order" : `/checkout/${service.id}`;
+              const cta = getServiceCta(commissions.status, service);
 
               return (
                 <TiltCard
                   key={service.id}
                   className="flex min-w-0 flex-col rounded-sm border border-red-900/45 bg-black/40 p-5 transition-colors hover:border-red-700/60 sm:p-7"
                 >
+                  {service.audience?.trim() && (
+                    <p className="mb-2 text-[11px] uppercase tracking-[0.2em] text-red-300">
+                      {service.audience.trim()}
+                    </p>
+                  )}
                   <div className="mb-3 flex items-center gap-3">
                     <div className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-red-900/50 bg-red-950/40">
                       <service.icon aria-hidden="true" className="size-5 text-red-400" />
@@ -80,8 +109,13 @@ export default function Services() {
                       asChild
                       className="btn-sheen h-auto min-h-11 w-full whitespace-normal bg-red-700 px-4 py-2.5 text-center font-semibold leading-tight text-white hover:bg-red-600 lg:w-auto"
                     >
-                      <Link href={path} aria-label={isCustom ? "Tell me about your custom order" : `Get a quote for ${service.title}`}>
-                        {isCustom ? "Tell me your idea" : "Get a quote"}
+                      <Link
+                        href={path}
+                        aria-label={cta.ariaLabel}
+                        onMouseEnter={() => prefetchRoute(path)}
+                        onFocus={() => prefetchRoute(path)}
+                      >
+                        {cta.label}
                         <ArrowRight aria-hidden="true" className="size-4" />
                       </Link>
                     </Button>
@@ -90,6 +124,48 @@ export default function Services() {
               );
             })}
           </div>
+
+          <section aria-labelledby="shoot-limits-heading" className="mt-12 sm:mt-16">
+            <h2 id="shoot-limits-heading" className="text-3xl font-serif italic mb-5">
+              What I shoot &amp; hard limits
+            </h2>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="rounded-sm border border-red-900/30 bg-black/30 p-5 sm:p-6">
+                <h3 className="font-serif italic text-xl text-cream mb-3">In my wheelhouse</h3>
+                <ul className="space-y-2 text-sm text-cream/75 leading-relaxed">
+                  <li className="flex items-baseline gap-2.5">
+                    <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-red-400" />
+                    <span>Full-enclosure rubber catsuits, hoods, masks, gloves, and heavy latex gear</span>
+                  </li>
+                  <li className="flex items-baseline gap-2.5">
+                    <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-red-400" />
+                    <span>High-gloss shine/oil sets, harness &amp; fetish styling, and solo custom clips</span>
+                  </li>
+                  <li className="flex items-baseline gap-2.5">
+                    <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-red-400" />
+                    <span>Custom fetish shoots &amp; verified 18+ gay rubber creator collabs</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="rounded-sm border border-red-900/30 bg-black/30 p-5 sm:p-6">
+                <h3 className="font-serif italic text-xl text-cream mb-3">Boundaries &amp; discretion</h3>
+                <ul className="space-y-2 text-sm text-cream/75 leading-relaxed">
+                  <li className="flex items-baseline gap-2.5">
+                    <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-red-400" />
+                    <span>Strictly 18+ consenting adults — ID &amp; release verification required for all collabs</span>
+                  </li>
+                  <li className="flex items-baseline gap-2.5">
+                    <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-red-400" />
+                    <span>Clear boundaries agreed in writing before booking; no unsafe, non-consensual, or illegal themes</span>
+                  </li>
+                  <li className="flex items-baseline gap-2.5">
+                    <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-red-400" />
+                    <span>Private custom orders stay private unless written sharing permission is agreed upfront</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
 
           <section className="mt-12 sm:mt-16">
             <h2 className="text-3xl font-serif italic mb-5">How booking works</h2>
@@ -106,7 +182,12 @@ export default function Services() {
             </ol>
             <p className="mt-5 text-sm text-cream/75">
               Have a question first?{" "}
-              <Link href="/connect" className="text-red-300 underline underline-offset-4 hover:text-red-200">
+              <Link
+                href="/connect"
+                onMouseEnter={() => prefetchRoute("/connect")}
+                onFocus={() => prefetchRoute("/connect")}
+                className="text-red-300 underline underline-offset-4 hover:text-red-200"
+              >
                 Get in touch
               </Link>
             </p>
