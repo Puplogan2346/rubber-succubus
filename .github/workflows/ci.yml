@@ -27,3 +27,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - name: Audit dependency security
+        run: pnpm audit --audit-level=high

@@ -76,7 +76,7 @@ Netlify is the primary production host. `netlify.toml` pins Node 22, runs `pnpm 
 
 ### CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, and `pnpm build` automatically on pushes to `main` and pull requests.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm audit --audit-level=high` automatically on pushes to `main` and pull requests. High and critical dependency advisories fail CI; the security audit runs after the application checks so an advisory does not hide their results.
 
 ### GitHub Pages (manual fallback)
 
